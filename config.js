@@ -12,8 +12,8 @@ window.LV_CONFIG = {
   supabaseUrl: 'https://wqxirebttvrodhqddsag.supabase.co',
   supabaseKey: 'sb_publishable_4DeMNS1QI-dhj4C77ZA67g_mBp9qHnS',
   // Enlaces a tus documentos publicados (déjalos vacíos mientras no existan)
-  terminosUrl: '',
-  privacidadUrl: '',
+  terminosUrl: 'https://lilievet.com/terminos',
+  privacidadUrl: 'https://lilievet.com/privacidad',
   cartaUrl: '',
   // Contacto de soporte que se muestra en la app
   soporteWhatsapp: '5548031238',
