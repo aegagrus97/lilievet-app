@@ -2,7 +2,7 @@
 // Crea el cobro de la cuota de servicio en Mercado Pago (Checkout Pro) y devuelve el enlace para pagar.
 // Seguridad:
 //  · Exige sesión: el token se valida con Supabase Auth en cada llamada.
-//  · El monto, el título y a quién se cobra salen de la base (srv_preparar_pago), nunca del navegador.
+//  · El monto, el título y a quién se cobra (correo, nombre y apellidos) salen de la base (srv_preparar_pago), nunca del navegador.
 //  · Las ligas de regreso salen de APP_URL (secreto del servidor), no de lo que mande el navegador.
 //  · El Access Token de Mercado Pago vive solo aquí, como secreto.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
@@ -68,7 +68,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         items: [{ id: "cuota-servicio", title: prep.titulo, quantity: 1, currency_id: "MXN", unit_price: prep.monto }],
         external_reference: prep.pago_id,
-        payer: { email: prep.correo },
+        // Nombre y apellidos del tutor: Mercado Pago los pide para aprobar más pagos (medición de calidad)
+        payer: { email: prep.correo, name: String(prep.nombre ?? "").slice(0, 60), surname: String(prep.apellidos ?? "").slice(0, 80) },
         notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
         back_urls: { success: `${APP_URL}#/consultas`, pending: `${APP_URL}#/consultas`, failure: `${APP_URL}#/consultas` },
         auto_return: "approved",

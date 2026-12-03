@@ -88,7 +88,7 @@ begin
   elsif g.estado <> 'creado' then
     return jsonb_build_object('error', 'Ya recibimos un pago para esta solicitud.');
   end if;
-  return jsonb_build_object('pago_id', g.id, 'monto', g.monto, 'vence', s.pagar_antes_de, 'correo', t.correo,
+  return jsonb_build_object('pago_id', g.id, 'monto', g.monto, 'vence', s.pagar_antes_de, 'correo', t.correo, 'nombre', t.nombre, 'apellidos', t.apellidos,
     'titulo', 'Cuota de servicio LilieVET');
 end $function$
 ;
