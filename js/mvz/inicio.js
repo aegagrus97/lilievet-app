@@ -18,27 +18,48 @@ export function pendientesAlta(perfil) {
   ];
 }
 
+// Lo que sigue después de completar la información. Los plazos y el canal los decide LilieVET (dic 2026).
+const DIAS_CONTACTO = 3;
+
 function Alta({ perfil }) {
   const m = perfil.mvz;
   const lista = pendientesAlta(perfil);
   const completo = lista.every((x) => x[1]);
   const corregir = !!m.cedula_por_corregir;
+  const paso = completo ? 2 : 1;
+  const faltan = lista.filter((x) => !x[1]).length;
   return html`<div class="page page-narrow">
-    <${PageHead} titulo="Tu alta" sub="Revisamos cada cuenta antes de que reciba solicitudes." />
+    <${PageHead} titulo="Tu alta" sub="Tu cuenta todavía no está activa: los tutores aún no ven tu perfil ni pueden agendar contigo." />
     ${corregir && m.estado !== 'suspendido' && html`<${DS.Notice} tone="error" title="Te pedimos corregir tu número de cédula.">
       No pudimos verificarla en el Registro Nacional de Profesionistas. Escríbela de nuevo en Servicios y guarda los cambios. <a href="#/servicios">Corregir cédula</a><//>`}
     ${m.estado === 'suspendido'
       ? html`<${DS.Notice} tone="error" title="Tu cuenta está en pausa.">Por ahora no recibes solicitudes. Escríbenos para revisarla.<//>`
-      : completo
-        ? html`<${DS.Notice} tone="info" title="Tu información está completa.">Te contactamos por WhatsApp para una videollamada breve donde confirmamos tu identidad y tu cédula. No guardamos copia de tu identificación.<//>`
-        : html`<${DS.Notice} title="Completa tu información.">Cuando esté lista, te contactamos para la videollamada de verificación.<//>`}
-    <section class="box"><ul class="checklist">
-      ${lista.map(([txt, ok, a]) => html`<li key=${txt} class=${ok ? 'ok' : 'falta'}><${Icon} name=${ok ? 'check' : 'alert'} /><div><b class="small" style=${{ fontWeight: 600 }}>${txt}</b></div>
-        ${!ok && html`<${DS.Button} size="sm" variant="secondary" onClick=${() => ir(a)}>Completar<//>`}</li>`)}
-      <li class=${m.cedula_verificada_at ? 'ok' : ''}><${Icon} name="shield" /><div><b class="small" style=${{ fontWeight: 600 }}>Verificación de cédula e identidad por LilieVET</b></div>
-        <${DS.Badge} tone=${m.cedula_verificada_at ? 'verificado' : 'pendiente'}>${m.cedula_verificada_at ? 'Verificada' : 'Pendiente'}<//></li>
-    </ul></section>
-    <p class="small muted">Los mensajes de LilieVET sobre tu alta están en <a href="#/avisos">Avisos</a>.</p>
+      : html`<${DS.Steps} total=${3} current=${paso} label=${completo ? 'Videollamada de verificación' : 'Completa tu información'} />
+        ${completo
+          ? html`<${DS.Notice} tone="info" title="Recibimos tu información. Ahora nos toca a nosotros.">
+              En máximo ${DIAS_CONTACTO} días hábiles te escribimos por WhatsApp o te llamamos al ${telBonito(perfil.telefono)} para agendar una videollamada breve,
+              donde confirmamos tu identidad y tu cédula. Ten a la mano tu identificación oficial y tu cédula profesional: solo las vemos en la videollamada, no guardamos copia.<//>`
+          : html`<${DS.Notice} tone="alerta" title=${`Te ${faltan === 1 ? 'falta 1 dato' : `faltan ${faltan} datos`} para seguir.`}>
+              Cuando termines, en máximo ${DIAS_CONTACTO} días hábiles te contactamos por WhatsApp o llamada para agendar la videollamada de verificación.<//>`}`}
+    <section class="box stack-sm">
+      <h3 class="alta-h"><span class=${'alta-n' + (completo ? ' ok' : '')}>${completo ? html`<${Icon} name="check" />` : '1'}</span>Completa tu información</h3>
+      <ul class="checklist">
+        ${lista.map(([txt, ok, a]) => html`<li key=${txt} class=${ok ? 'ok' : 'falta'}><${Icon} name=${ok ? 'check' : 'alert'} /><div><b class="small" style=${{ fontWeight: 600 }}>${txt}</b></div>
+          ${!ok && html`<${DS.Button} size="sm" variant="secondary" onClick=${() => ir(a)}>Completar<//>`}</li>`)}
+      </ul>
+    </section>
+    <section class="box stack-sm">
+      <h3 class="alta-h"><span class="alta-n">2</span>Videollamada de verificación</h3>
+      <div class="spread"><p class="small muted">Te contactamos por WhatsApp o llamada en máximo ${DIAS_CONTACTO} días hábiles después de completar tu información, para agendarla. Dura unos minutos.</p>
+        <${DS.Badge} tone=${completo ? 'en-camino' : 'neutral'}>${completo ? 'En revisión' : 'Después del paso 1'}<//></div>
+    </section>
+    <section class="box stack-sm">
+      <h3 class="alta-h"><span class="alta-n">3</span>Tu perfil se activa</h3>
+      <div class="spread"><p class="small muted">Te avisamos por correo y en la app. Desde ese momento los tutores pueden ver tu perfil y mandarte solicitudes.</p>
+        <${DS.Badge} tone="neutral">Al aprobarte<//></div>
+    </section>
+    <p class="small muted">Mientras tanto puedes ajustar tu horario, zonas y precios cuando quieras; se publican hasta que tu cuenta esté activa.
+      Los mensajes sobre tu alta llegan a tu correo y a <a href="#/avisos">Avisos</a>. ¿Dudas? <a href="mailto:hola@lilievet.com">hola@lilievet.com</a></p>
   </div>`;
 }
 

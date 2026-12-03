@@ -138,6 +138,23 @@ end $function$
 ;
 
 -- Alcaldía según el código postal (CDMX: los dos primeros dígitos)
+CREATE OR REPLACE FUNCTION privado.alta_completa(p_mvz uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select exists (
+    select 1 from app.mvz m
+    where m.id = p_mvz
+      and m.cedula is not null
+      and (m.precio_consulta is not null or m.precio_vacunacion is not null or m.precio_desparasitacion is not null)
+      and m.comparte_telefono_at is not null
+      and exists (select 1 from app.mvz_zonas z where z.mvz_id = m.id)
+      and exists (select 1 from app.mvz_horario h where h.mvz_id = m.id))
+$function$
+;
+
 CREATE OR REPLACE FUNCTION privado.alcaldia_de_cp(p_cp text)
  RETURNS text
  LANGUAGE sql
@@ -424,6 +441,22 @@ begin
     update app.solicitudes set estado = 'realizada', cerrada_at = now(), reagenda_propuesta_at = null where id = r.id;
     perform privado.avisar(r.tutor_id, 'encuesta', '¿Cómo te fue en tu consulta?',
       'Cuéntanos en una encuesta breve y privada. Solo la lee LilieVET.', r.id);
+  end loop;
+
+  -- Alta del médico veterinario: si se le pidió corregir la cédula, se vuelve a avisar cuando la escriba de nuevo
+  update app.mvz set alta_completa_at = null where estado = 'pendiente' and cedula is null and alta_completa_at is not null;
+
+  -- Alta del médico veterinario: completó su información. Se le dice qué sigue y el Panel sabe que hay que contactarlo
+  for r in select m.id, p.nombre, p.apellidos from app.mvz m join app.perfiles p on p.id = m.id
+      where m.estado = 'pendiente' and m.alta_completa_at is null and privado.alta_completa(m.id)
+      limit 200 for update of m skip locked loop
+    update app.mvz set alta_completa_at = now() where id = r.id;
+    perform privado.avisar(r.id, 'alta', 'Recibimos tu información',
+      'Tu información está completa. En máximo 3 días hábiles te escribimos por WhatsApp o te llamamos para agendar una videollamada breve, donde confirmamos tu identidad y tu cédula. '
+      || 'Ten a la mano tu identificación oficial y tu cédula profesional: solo las vemos en la videollamada, no guardamos copia. '
+      || 'Mientras tanto puedes ajustar tu horario, zonas y precios; los tutores verán tu perfil cuando tu cuenta esté activa.');
+    perform privado.avisar_admins('alta_lista', 'Médico veterinario listo para videollamada',
+      r.nombre || ' ' || r.apellidos || ' completó su información. Contáctalo en máximo 3 días hábiles para agendar la videollamada de verificación. Su celular está en Panel → Médicos veterinarios.');
   end loop;
 
   delete from app.intentos where created_at < now() - interval '2 days';

@@ -463,3 +463,10 @@ label.lv-btn:focus-within { box-shadow: var(--focus-ring); }
 .codigo-visita > div { display: flex; flex-direction: column; white-space: nowrap; }
 .codigo-visita b { font-size: 28px; letter-spacing: 6px; font-variant-numeric: tabular-nums; }
 .codigo-visita p { margin: 0; }
+
+/* Tu alta (médico veterinario): pasos numerados */
+.alta-h { display: flex; align-items: center; gap: var(--espacio-2); margin: 0; font-size: 16px; line-height: 24px; }
+.alta-n { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%;
+  background: var(--surface-soft); border: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; font-weight: 600; }
+.alta-n.ok { background: var(--success); border-color: var(--success); color: #fff; }
+.alta-n .lv-i { width: 14px; height: 14px; color: inherit; }

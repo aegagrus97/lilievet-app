@@ -28,6 +28,7 @@ export function Agenda({ perfil, onPerfil }) {
 
   return html`<div class="page">
     <${PageHead} titulo="Agenda" sub="Dónde y cuándo puedes atender. Los tutores solo ven los bloques libres." />
+    ${m.estado === 'pendiente' && html`<${DS.Notice} tone="info">Tu cuenta está en revisión. Puedes dejar todo listo desde ahora: los tutores lo verán cuando tu cuenta esté activa. <a href="#/solicitudes">Ver tu alta</a><//>`}
     <${Caja} titulo="Zonas donde atiendes" sub="Elige las alcaldías y municipios a los que sí llegas a tiempo.">
       <div class="stack">
         <span class="small"><b>Ciudad de México</b></span>

@@ -100,6 +100,7 @@ export function Servicios({ perfil, onPerfil }) {
   const verificada = !!m.cedula_verificada_at;
   return html`<div class="page page-narrow">
     <${PageHead} titulo="Servicios" sub="Lo que los tutores ven de ti antes de solicitar." />
+    ${m.estado === 'pendiente' && html`<${DS.Notice} tone="info">Tu cuenta está en revisión. Puedes dejar todo listo desde ahora: los tutores lo verán cuando tu cuenta esté activa. <a href="#/solicitudes">Ver tu alta</a><//>`}
     <${Caja} titulo="Tu perfil para los tutores" sub="Esto es lo que ven los tutores cuando eligen médico veterinario: tu foto, tu nombre, tu cédula, tu presentación y tus precios.">
       <div class="stack">
         <${FotoPerfil} perfil=${perfil} onPerfil=${onPerfil} />
