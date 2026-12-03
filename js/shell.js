@@ -6,13 +6,60 @@ export function useRuta() {
   const leer = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || '');
   const [ruta, setRuta] = useState(leer);
   useEffect(() => {
-    const f = () => { setRuta(leer()); window.scrollTo(0, 0); };
+    let actual = leer();
+    const f = () => {
+      const nueva = leer();
+      // Con cambios sin guardar no se cambia de sección: se regresa la dirección y se pregunta
+      if (sinGuardar.size && nueva !== actual && avisarSalida) {
+        history.replaceState(null, '', '#/' + actual);
+        avisarSalida(nueva);
+        return;
+      }
+      actual = nueva; setRuta(nueva); window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', f);
     return () => window.removeEventListener('hashchange', f);
   }, []);
   return ruta;
 }
 export const ir = (r) => { location.hash = '#/' + r; };
+
+// ───────── Cambios sin guardar ─────────
+// Cada sección con botón de guardar se anota aquí mientras tiene cambios pendientes.
+// Si la persona intenta irse a otra sección, se le pregunta; si cierra la pestaña, el navegador avisa.
+const sinGuardar = new Map();   // id → { que, guardar }
+let avisarSalida = null;        // la pone <ConfirmarSalida />
+export function anotarSinGuardar(id, pendiente, que, guardar) {
+  if (pendiente) sinGuardar.set(id, { que, guardar }); else sinGuardar.delete(id);
+}
+window.addEventListener('beforeunload', (e) => { if (sinGuardar.size) { e.preventDefault(); e.returnValue = ''; } });
+
+function ConfirmarSalida() {
+  const [destino, setDestino] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => { avisarSalida = setDestino; return () => { avisarSalida = null; }; }, []);
+  if (destino === null) return null;
+  const lista = [...sinGuardar.values()];
+  const que = lista.map((x) => x.que).join(' y ');
+  const salir = () => { sinGuardar.clear(); const d = destino; setDestino(null); ir(d); };
+  const guardarYSalir = async () => {
+    setOcupado(true);
+    const oks = await Promise.all(lista.map((x) => x.guardar()));
+    setOcupado(false);
+    if (oks.every(Boolean)) salir(); else setDestino(null);   // si algo falla, se queda para ver el error
+  };
+  return html`<div class="dialogo-fondo" role="dialog" aria-modal="true" aria-labelledby="dlg-sin-guardar">
+    <div class="dialogo stack-sm">
+      <h2 id="dlg-sin-guardar" class="dialogo-h">Tienes cambios sin guardar</h2>
+      <p class="small muted">Si sales ahora, se pierden los cambios en ${que || 'esta sección'}.</p>
+      <div class="row dialogo-acciones">
+        <${DS.Button} size="sm" variant="secondary" disabled=${ocupado} onClick=${salir}>Salir sin guardar<//>
+        <${DS.Button} size="sm" disabled=${ocupado} onClick=${guardarYSalir}>${ocupado ? 'Guardando…' : 'Guardar y salir'}<//>
+        <button type="button" class="linkish small" disabled=${ocupado} onClick=${() => setDestino(null)}>Seguir editando</button>
+      </div>
+    </div>
+  </div>`;
+}
 
 // ───────── Toast: confirmaciones breves que se van solas a los 4 s ─────────
 const ToastCtx = createContext(() => {});
@@ -27,6 +74,7 @@ export function ToastProvider({ children }) {
   return html`<${ToastCtx.Provider} value=${mostrar}>
     ${children}
     <div class="toasts">${lista.map((t) => html`<${DS.Toast} key=${t.id} tone=${t.tone} sparks=${t.sparks}>${t.texto}<//>`)}</div>
+    <${ConfirmarSalida} />
   <//>`;
 }
 

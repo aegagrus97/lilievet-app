@@ -470,3 +470,26 @@ label.lv-btn:focus-within { box-shadow: var(--focus-ring); }
   background: var(--surface-soft); border: 1px solid var(--line); color: var(--ink-muted); font-size: 13px; font-weight: 600; }
 .alta-n.ok { background: var(--success); border-color: var(--success); color: #fff; }
 .alta-n .lv-i { width: 14px; height: 14px; color: inherit; }
+
+/* Guardar: el botón confirma en su lugar ("Guardando…", "✓ Guardado") y avisa si hay cambios sin guardar */
+.guardar-row { align-items: center; gap: var(--espacio-3); }
+.lv-btn.btn-listo, .lv-btn.btn-listo:hover { background: var(--success); color: #fff; border-color: var(--success); box-shadow: none; }
+.lv-btn.btn-sin-cambios { color: var(--ink-muted); }
+.lv-btn .lv-i { width: 18px; height: 18px; }
+.sin-guardar { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; }
+.sin-guardar-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--naranja-500); flex: none; }
+
+/* Avance del alta del médico veterinario (Agenda y Servicios) */
+.avance-alta { display: flex; flex-direction: column; gap: var(--espacio-3); padding: var(--espacio-4); border-radius: var(--radio-md);
+  background: color-mix(in srgb, var(--naranja-500) 12%, transparent); border: 1px solid color-mix(in srgb, var(--naranja-500) 35%, transparent); }
+.avance-alta.ok { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+.avance-t { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.avance-alta.ok .avance-t { color: var(--success); }
+.avance-alta .lv-steps-bars i.on { background: var(--naranja-500); }
+.avance-alta .small { margin: 2px 0 0; }
+
+/* Diálogo: cambios sin guardar al cambiar de sección */
+.dialogo-fondo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--espacio-4); background: rgba(20, 16, 30, 0.45); }
+.dialogo { width: 100%; max-width: 380px; padding: var(--espacio-6); border-radius: var(--radio-lg); background: var(--surface-raised); box-shadow: var(--shadow-md); }
+.dialogo-h { margin: 0; font-size: 18px; line-height: 24px; }
+.dialogo-acciones { justify-content: flex-end; flex-wrap: wrap; gap: var(--espacio-2); align-items: center; }

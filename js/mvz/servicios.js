@@ -2,7 +2,8 @@
 import { html, DS, useState, MEDIO_PAGO, fechaDia, diaISO, soloDigitos, money, FotoMvz } from '../lib.js';
 import { api } from '../api.js';
 import { PageHead, useToast } from '../shell.js';
-import { Caja, useAccion } from '../cuenta.js';
+import { Caja, useAccion, useGuardado, BotonGuardar } from '../cuenta.js';
+import { AvanceAlta } from './inicio.js';
 
 // La base guarda el perfil completo cada vez: siempre se manda todo
 export const cargaMvz = (m, cambios = {}) => ({
@@ -10,6 +11,13 @@ export const cargaMvz = (m, cambios = {}) => ({
   precio_consulta: m.precio_consulta ?? '', precio_vacunacion: m.precio_vacunacion ?? '', precio_desparasitacion: m.precio_desparasitacion ?? '',
   medios_pago: m.medios_pago || [], zonas: m.zonas || [], comparte_telefono: m.comparte_telefono ? 'true' : 'false',
   recibe_solicitudes: m.recibe_solicitudes !== false, ...cambios,
+});
+
+// Para saber si hay cambios sin guardar: mismos datos aunque lleguen como número o texto, y sin las zonas (van en Agenda)
+const comparable = (x) => JSON.stringify({
+  cedula: soloDigitos(x.cedula || ''), presentacion: (x.presentacion || '').trim(),
+  precio_consulta: String(x.precio_consulta ?? ''), precio_vacunacion: String(x.precio_vacunacion ?? ''), precio_desparasitacion: String(x.precio_desparasitacion ?? ''),
+  medios_pago: [...(x.medios_pago || [])].sort(), comparte_telefono: !!x.comparte_telefono && x.comparte_telefono !== 'false', recibe_solicitudes: !!x.recibe_solicitudes,
 });
 
 // La foto se recorta en cuadro y se reduce a 600 px en el navegador antes de subirla.
@@ -93,14 +101,17 @@ export function Servicios({ perfil, onPerfil }) {
   const set = (k) => (e) => setD({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const precio = (k) => (e) => setD({ ...d, [k]: soloDigitos(e.target.value).slice(0, 5) });
   const medio = (k) => () => setD({ ...d, medios_pago: d.medios_pago.includes(k) ? d.medios_pago.filter((x) => x !== k) : [...d.medios_pago, k] });
-  const guardar = async () => {
-    const ok = await correr(() => api.guardarPerfilMvz({ ...d, cedula: soloDigitos(d.cedula), comparte_telefono: d.comparte_telefono ? 'true' : 'false' }));
-    if (ok) { await onPerfil(); toast('Servicios guardados.'); }
-  };
+  const pendiente = comparable(d) !== comparable({ ...cargaMvz(m), comparte_telefono: !!m.comparte_telefono });
+  // Las zonas se guardan en Agenda: aquí se manda la versión guardada, no una copia vieja
+  const [estado, guardar] = useGuardado('servicios', 'tus servicios', pendiente, async () => {
+    const ok = await correr(() => api.guardarPerfilMvz({ ...d, zonas: m.zonas, cedula: soloDigitos(d.cedula), comparte_telefono: d.comparte_telefono ? 'true' : 'false' }));
+    if (!ok) return false;
+    await onPerfil(); return true;
+  });
   const verificada = !!m.cedula_verificada_at;
   return html`<div class="page page-narrow">
     <${PageHead} titulo="Servicios" sub="Lo que los tutores ven de ti antes de solicitar." />
-    ${m.estado === 'pendiente' && html`<${DS.Notice} tone="info">Tu cuenta está en revisión. Puedes dejar todo listo desde ahora: los tutores lo verán cuando tu cuenta esté activa. <a href="#/solicitudes">Ver tu alta</a><//>`}
+    <${AvanceAlta} perfil=${perfil} aqui="servicios" />
     <${Caja} titulo="Tu perfil para los tutores" sub="Esto es lo que ven los tutores cuando eligen médico veterinario: tu foto, tu nombre, tu cédula, tu presentación y tus precios.">
       <div class="stack">
         <${FotoPerfil} perfil=${perfil} onPerfil=${onPerfil} />
@@ -136,7 +147,7 @@ export function Servicios({ perfil, onPerfil }) {
       </div>
     <//>
     ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
-    <div class="row"><${DS.Button} disabled=${st.ocupado} onClick=${guardar}>${st.ocupado ? 'Guardando…' : 'Guardar servicios'}<//></div>
+    <${BotonGuardar} pendiente=${pendiente} estado=${estado} onClick=${guardar} texto="Guardar servicios" listo="Servicios guardados" hayAlgo=${!!(m.cedula || m.precio_consulta || m.precio_vacunacion || m.precio_desparasitacion)} />
     <p class="small muted">Las recetas y documentos clínicos son tuyos: van con tus datos y tu cédula, sin la marca ni el teléfono de LilieVET.</p>
   </div>`;
 }

@@ -18,8 +18,33 @@ export function pendientesAlta(perfil) {
   ];
 }
 
-// Lo que sigue después de completar la información. Los plazos y el canal los decide LilieVET (dic 2026).
+// Plazo para contactar al médico después de completar su información. Lo decide LilieVET (dic 2026).
 const DIAS_CONTACTO = 3;
+
+// Avance del alta, arriba de Agenda y Servicios mientras la cuenta no está aprobada.
+// Se actualiza solo al guardar (el perfil se recarga) y lleva a lo que falta.
+export function AvanceAlta({ perfil, aqui }) {
+  const m = perfil.mvz;
+  if (!m || m.estado !== 'pendiente') return null;
+  const lista = pendientesAlta(perfil);
+  const listos = lista.filter((x) => x[1]).length;
+  const falta = lista.filter((x) => !x[1]);
+  if (!falta.length) return html`<div class="avance-alta ok" role="status">
+    <p class="avance-t"><${Icon} name="check" />Tu información está completa</p>
+    <p class="small">Te contactamos por WhatsApp o llamada en máximo ${DIAS_CONTACTO} días hábiles para agendar la videollamada. <a href="#/solicitudes">Ver tu alta</a></p>
+  </div>`;
+  const sig = falta.find((x) => x[2] !== aqui) || falta[0];
+  return html`<div class="avance-alta" role="status">
+    <div class="spread">
+      <div><p class="avance-t">Tu alta: ${listos} de ${lista.length} listos</p>
+        <p class="small">Te falta: ${falta.map((x) => x[0]).join(' · ')}</p></div>
+      ${sig[2] !== aqui && html`<${DS.Button} size="sm" variant="secondary" onClick=${() => ir(sig[2])}>Completar<//>`}
+    </div>
+    <div class="lv-steps-bars" role="progressbar" aria-valuemin="0" aria-valuemax=${lista.length} aria-valuenow=${listos}>
+      ${lista.map((x, i) => html`<i key=${i} class=${i < listos ? 'on' : undefined}></i>`)}</div>
+  </div>`;
+}
+
 
 function Alta({ perfil }) {
   const m = perfil.mvz;

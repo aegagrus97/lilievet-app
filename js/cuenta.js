@@ -1,7 +1,7 @@
 // Perfil (tutor y médico veterinario): datos, celular verificado, documentos aceptados y reportes generales.
-import { html, DS, Icon, useState, fechaHora, telBonito, soloDigitos, DOCUMENTO, REPORTE, OTRO_MOTIVO } from './lib.js';
+import { html, DS, Icon, useState, useEffect, useRef, fechaHora, telBonito, soloDigitos, DOCUMENTO, REPORTE, OTRO_MOTIVO } from './lib.js';
 import { api } from './api.js';
-import { PageHead, useToast } from './shell.js';
+import { PageHead, useToast, anotarSinGuardar } from './shell.js';
 import { Soporte } from './legal.js';
 
 export function Caja({ titulo, sub, extra, children }) {
@@ -23,6 +23,37 @@ export function useAccion() {
     catch (e) { setSt({ ocupado: false, error: e.message || 'Algo salió mal. Intenta de nuevo.' }); return false; }
   };
   return [st, correr, () => setSt({ ocupado: false, error: null })];
+}
+
+// Guardar con confirmación en el mismo botón: "Guardando…" y luego "✓ Guardado" unos segundos.
+// Mientras hay cambios sin guardar, la sección queda anotada para avisar si la persona intenta salir.
+export function useGuardado(id, que, pendiente, guardar) {
+  const [estado, setEstado] = useState(null);   // null | 'guardando' | 'listo'
+  const t = useRef(null);
+  const guardarAhora = async () => {
+    clearTimeout(t.current);
+    setEstado('guardando');
+    const ok = await guardar();
+    if (!ok) { setEstado(null); return false; }
+    setEstado('listo');
+    t.current = setTimeout(() => setEstado(null), 2200);
+    return true;
+  };
+  useEffect(() => { anotarSinGuardar(id, pendiente && estado !== 'guardando', que, guardarAhora); });
+  useEffect(() => () => { clearTimeout(t.current); anotarSinGuardar(id, false); }, []);
+  return [estado, guardarAhora];
+}
+
+// hayAlgo: ya hay algo guardado (si no, el botón sin cambios dice "Guardar…" y no "Guardado")
+export function BotonGuardar({ pendiente, estado, onClick, texto, listo, hayAlgo = true, children }) {
+  let boton;
+  if (estado === 'guardando') boton = html`<${DS.Button} disabled=${true}>Guardando…<//>`;
+  else if (estado === 'listo') boton = html`<${DS.Button} className="btn-listo" onClick=${onClick}><${Icon} name="check" />${listo}<//>`;
+  else if (!pendiente && hayAlgo) boton = html`<${DS.Button} variant="secondary" className="btn-sin-cambios" onClick=${onClick}><${Icon} name="check" />Guardado<//>`;
+  else boton = html`<${DS.Button} variant=${pendiente ? 'primary' : 'secondary'} onClick=${onClick}>${texto}<//>`;
+  return html`<div class="row guardar-row">${boton}
+    ${pendiente && !estado && html`<span class="sin-guardar small" role="status"><span class="sin-guardar-punto" aria-hidden="true"></span>Tienes cambios sin guardar</span>`}
+    ${children}</div>`;
 }
 
 // Celular: por ahora se verifica a mano. El tutor nos escribe por WhatsApp desde su número

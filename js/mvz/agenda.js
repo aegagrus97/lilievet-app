@@ -2,10 +2,12 @@
 import { html, DS, Icon, useState, DIAS, HORAS, bloqueTxt, fechaDia, hoyISO } from '../lib.js';
 import { api } from '../api.js';
 import { PageHead, useToast } from '../shell.js';
-import { Caja, useAccion } from '../cuenta.js';
+import { Caja, useAccion, useGuardado, BotonGuardar } from '../cuenta.js';
+import { AvanceAlta } from './inicio.js';
 import { cargaMvz } from './servicios.js';
 
 const clave = (dia, hora) => `${dia}-${hora}`;
+const mismos = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
 export function Agenda({ perfil, onPerfil }) {
   const toast = useToast();
@@ -19,16 +21,22 @@ export function Agenda({ perfil, onPerfil }) {
 
   const zona = (a) => () => setZonas(zonas.includes(a) ? zonas.filter((x) => x !== a) : [...zonas, a]);
   const alternar = (k) => () => { const n = new Set(bloques); n.has(k) ? n.delete(k) : n.add(k); setBloques(n); };
-  const guardarZonas = async () => { if (await correrZ(() => api.guardarPerfilMvz(cargaMvz(m, { zonas })))) { await onPerfil(); toast('Zonas guardadas.'); } };
-  const guardarHorario = async () => {
+  const zonasPend = !mismos(zonas, m.zonas);
+  const horarioPend = !mismos([...bloques], m.horario.map((b) => clave(b.dia, b.hora)));
+  const [estZ, guardarZonas] = useGuardado('zonas', 'tus zonas', zonasPend, async () => {
+    if (!(await correrZ(() => api.guardarPerfilMvz(cargaMvz(m, { zonas }))))) return false;
+    await onPerfil(); return true;
+  });
+  const [estH, guardarHorario] = useGuardado('horario', 'tu horario', horarioPend, async () => {
     const lista = [...bloques].map((k) => { const [dia, hora] = k.split('-').map(Number); return { dia, hora }; });
-    if (await correrH(() => api.guardarHorario(lista))) { await onPerfil(); toast('Horario guardado.'); }
-  };
+    if (!(await correrH(() => api.guardarHorario(lista)))) return false;
+    await onPerfil(); return true;
+  });
   const bloquear = async (f, si) => { if (await correrB(() => api.bloquearDia(f, si))) { await onPerfil(); setFecha(''); } };
 
   return html`<div class="page">
     <${PageHead} titulo="Agenda" sub="Dónde y cuándo puedes atender. Los tutores solo ven los bloques libres." />
-    ${m.estado === 'pendiente' && html`<${DS.Notice} tone="info">Tu cuenta está en revisión. Puedes dejar todo listo desde ahora: los tutores lo verán cuando tu cuenta esté activa. <a href="#/solicitudes">Ver tu alta</a><//>`}
+    <${AvanceAlta} perfil=${perfil} aqui="agenda" />
     <${Caja} titulo="Zonas donde atiendes" sub="Elige las alcaldías y municipios a los que sí llegas a tiempo.">
       <div class="stack">
         <span class="small"><b>Ciudad de México</b></span>
@@ -38,7 +46,7 @@ export function Agenda({ perfil, onPerfil }) {
           <div class="row" style=${{ marginTop: 8 }}>${perfil.parametros.municipios_edomex.map((a) => html`<${DS.Chip} key=${a} checked=${zonas.includes(a)} onChange=${zona(a)}>${a}<//>`)}</div>
         </details>`}
         ${stZ.error && html`<${DS.Notice} tone="error">${stZ.error}<//>`}
-        <div><${DS.Button} variant="secondary" disabled=${stZ.ocupado} onClick=${guardarZonas}>Guardar zonas<//></div>
+        <${BotonGuardar} pendiente=${zonasPend} estado=${estZ} onClick=${guardarZonas} texto="Guardar zonas" listo="Zonas guardadas" hayAlgo=${m.zonas.length > 0} />
       </div>
     <//>
     <${Caja} titulo="Horario semanal" sub="Marca los bloques de dos horas en los que recibes solicitudes. Llegas al domicilio dentro del bloque.">
@@ -50,7 +58,8 @@ export function Agenda({ perfil, onPerfil }) {
           </tr>`)}</tbody>
         </table></div>
         ${stH.error && html`<${DS.Notice} tone="error">${stH.error}<//>`}
-        <div class="row"><${DS.Button} disabled=${stH.ocupado} onClick=${guardarHorario}>${stH.ocupado ? 'Guardando…' : 'Guardar horario'}<//><span class="small muted">${bloques.size} bloques a la semana</span></div>
+        <${BotonGuardar} pendiente=${horarioPend} estado=${estH} onClick=${guardarHorario} texto="Guardar horario" listo="Horario guardado" hayAlgo=${m.horario.length > 0}>
+          <span class="small muted">${bloques.size} bloques a la semana</span><//>
       </div>
     <//>
     <${Caja} titulo="Días bloqueados" sub="Vacaciones, congresos o días que no atiendes.">
