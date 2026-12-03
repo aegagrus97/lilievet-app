@@ -106,9 +106,9 @@ El bloque Ganancias del Panel (Resumen) usa la comisión, el depósito y las ret
 1. **Comisión en reembolsos.** Hoy los pagos reembolsados no cuentan en la ganancia (se asume que Mercado Pago devuelve la comisión). Con el primer reembolso real, revisar en la cuenta de Mercado Pago si la comisión se devolvió; si no, agregar ese costo al cálculo.
 2. **IVA e ISR con el contador.** El IVA por pagar es una estimación (16 % de las cuotas menos el IVA de la comisión de Mercado Pago, suponiendo que la comisión que reporta Mercado Pago ya incluye IVA). El ISR no está incluido. Confirmar la fórmula con el contador, sobre todo si Mercado Pago retiene impuestos.
 
-### Pendiente: diseño del correo de avisos (20 nov 2026)
+### Hecho: diseño del correo de avisos (3 dic 2026)
 
-En el correo que llega (Edge Function `supabase/functions/enviar-avisos`), la línea "No es un servicio de urgencias." del pie se ve mal: va pegada al final del texto plano, sin separación ni formato. Acomodarla mejor (por ejemplo, una versión HTML del correo con un pie separado y más discreto, conservando la versión de texto).
+Los avisos salen en HTML con el diseño de LilieVET (botón, pie separado con "No es un servicio de urgencias.") y en texto plano. Las respuestas llegan a `hola@lilievet.com` (secreto opcional `MAIL_REPLY_TO`). El remitente es `MAIL_FROM = LilieVET <avisos@lilievet.com>` y los enlaces usan `APP_URL = https://app.lilievet.com/`.
 
 ### Pendiente: revisar la cobertura en el Estado de México (20 nov 2026)
 
