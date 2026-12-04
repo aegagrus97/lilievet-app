@@ -74,7 +74,8 @@ Deno.serve(async (req) => {
         external_reference: prep.pago_id,
         // Nombre y apellidos del tutor: Mercado Pago los pide para aprobar más pagos (medición de calidad)
         payer: { email: MP_PAYER_PRUEBA || prep.correo, name: String(prep.nombre ?? "").slice(0, 60), surname: String(prep.apellidos ?? "").slice(0, 80) },
-        notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
+        // Sin notification_url: por esa vía Mercado Pago manda avisos sin firma (formato IPN) que mp-webhook rechaza.
+        // Los avisos llegan por los Webhooks configurados en Tus integraciones (evento "Pagos"), que sí van firmados.
         back_urls: { success: `${APP_URL}#/consultas`, pending: `${APP_URL}#/consultas`, failure: `${APP_URL}#/consultas` },
         auto_return: "approved",
         binary_mode: true,                       // aprobado o rechazado; sin pagos "en proceso"
