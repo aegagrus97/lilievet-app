@@ -68,4 +68,4 @@ Se compararon las 84 funciones de la base con esta carpeta. Faltaban `admin_dema
 
 Funciones nuevas revisadas (`admin_demanda`, `guardar_foto_mvz`, `registrar_llegada`, `pedir_reagenda`, `horarios_reagenda`, `responder_reporte_mvz`, `responder_reporte_tutor`, `soy_mvz`, `srv_montos_pago`): todas comprueban quién llama y solo tocan datos de esa cuenta; `anon` no ejecuta ninguna. `registrar_llegada` limita a 10 intentos por hora para que no se pueda adivinar el código de visita.
 
-Sigue activa la Edge Function `webhook-pago`: solo registra en el log lo que recibe y no toca la base, pero acepta avisos sin firma. Está en la lista para borrarla.
+La Edge Function `webhook-pago` se desactivó el mismo día (versión 6: exige sesión y responde 410 a todo). Falta borrarla desde el panel de Supabase.
