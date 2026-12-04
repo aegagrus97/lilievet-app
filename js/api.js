@@ -17,6 +17,8 @@ const MAPA = [
   [/invalid login credentials/i, 'Correo o contraseña incorrectos.'],
   [/email not confirmed/i, 'Confirma tu correo con el enlace que te enviamos y vuelve a entrar.'],
   [/already (been )?registered/i, 'Ya existe una cuenta con ese correo.'],
+  // Se acabó el cupo de correos por hora del proyecto (no es culpa de la persona): va antes que el genérico
+  [/email rate limit|over_email_send_rate_limit/i, 'No pudimos enviarte el correo en este momento. Intenta de nuevo en unos minutos.'],
   [/rate limit|too many|security purposes/i, 'Demasiados intentos. Espera unos minutos e intenta de nuevo.'],
   [/password/i, 'Elige una contraseña más larga y difícil de adivinar (al menos 10 caracteres).'],
   [/database error saving new user/i, 'No pudimos crear tu cuenta. Revisa tus datos y que hayas aceptado los documentos.'],
@@ -27,7 +29,7 @@ const MAPA = [
 export function traducir(e) {
   const m = String(e?.message || '');
   if (e?.code === 'P0001' && m) return new Error(m);
-  const hit = MAPA.find(([re]) => re.test(m));
+  const hit = MAPA.find(([re]) => re.test(`${m} ${e?.code || ''}`));
   return new Error(hit ? hit[1] : 'Algo salió mal. Intenta de nuevo.');
 }
 
