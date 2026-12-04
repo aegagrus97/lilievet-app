@@ -43,9 +43,9 @@ Lo que ya protege esta webapp (código de este repositorio):
 - El service worker solo guarda archivos propios; nunca respuestas de Supabase.
 - Los mensajes de error que ve la persona son genéricos; no exponen detalles internos.
 
-Un pendiente real y una capa que vive fuera del navegador:
+Lo que vive fuera del navegador:
 
-1. **Las cabeceras de `_headers` no se están aplicando.** Mientras la app esté publicada solo en GitHub Pages (como dice el enlace arriba), ese archivo se ignora: no hay `Strict-Transport-Security`, `X-Content-Type-Options` ni protección real contra iframes (`frame-ancestors` no funciona en `<meta>`, así que hoy esa protección depende solo de que `js/guardia.js` pueda ejecutarse). Para que esas cabeceras se envíen de verdad hay que publicar en **Cloudflare Pages** o **Netlify** en vez de GitHub Pages.
+1. **Hecho (3 dic 2026): las cabeceras de `_headers` ya se aplican.** La app se publica en **Cloudflare Pages** (proyecto `lilievet-app`, conectado a `main`; cada cambio en `main` se publica solo) con el dominio `app.lilievet.com`. GitHub Pages quedó despublicado.
 2. **La autorización del servidor ya está versionada y revisada.** Las funciones de Supabase, sus permisos y las Edge Functions están copiadas en [`supabase/`](supabase/README.md), con el resultado de la revisión del 15 de noviembre de 2026 y cuatro pendientes menores. Si cambias algo en Supabase, actualiza esa carpeta en el mismo cambio.
 
 ### Pendientes (3 dic 2026)
