@@ -198,6 +198,7 @@ function Reporte({ r, recargar }) {
       <${DS.Badge} tone=${abierto ? 'pendiente' : 'completado'}>${abierto ? 'Abierto' : { reembolsar: 'Reembolsado', no_procede: 'No procede', atendido: 'Atendido' }[r.decision]}<//>
     </div>
     <p style=${{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>${r.detalle}</p>
+    ${r.autor_rol === 'tutor' && r.autor_reclamos >= 2 && html`<${DS.Notice} tone="error">Este tutor ya hizo <b>${r.autor_reclamos} reclamos</b> (contando este)${r.autor_reembolsados > 0 ? `, ${r.autor_reembolsados} reembolsado${r.autor_reembolsados === 1 ? '' : 's'}` : ''}. Revisa con más cuidado antes de reembolsar.<//>`}
     ${r.solicitud_id && html`<p class="small muted">${SERVICIO[r.servicio]} del ${fechaHora(r.inicia_at)} · estado: ${(ESTADO[r.solicitud_estado] || [0, r.solicitud_estado])[1].toLowerCase()} · médico: ${r.medico || 'sin asignar'}${r.medico_telefono ? ` (${telBonito(r.medico_telefono)})` : ''} · cuota: ${r.pago ? PAGO[r.pago].toLowerCase() : 'sin cobro'}</p>`}
     ${r.solicitud_id && r.autor_rol === 'tutor' && ['inasistencia_mvz', 'reembolso'].includes(r.tipo) && html`<p class="small">${r.llegada_at
       ? html`<b>Llegada del médico:</b> registrada con el código del tutor el ${fechaHora(r.llegada_at)}. Hay prueba de que acudió.`
@@ -263,17 +264,19 @@ function Tutores({ onConteos }) {
       <${ConteoTutores} lista=${todos} onConteos=${onConteos} />
       ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
       ${!lista.length && html`<${Vacio}>Aún no se registra ningún tutor.<//>`}
-      ${lista.length > 0 && html`<${Tabla} cab=${['Nombre', 'Contacto', 'Celular', 'Solicitudes', 'Alta', '']}>
+      ${lista.length > 0 && html`<${Tabla} cab=${['Nombre', 'Contacto', 'Celular', 'Solicitudes', 'Reclamos', 'Alta', '']}>
         ${lista.map((t) => html`<tr key=${t.id}><td>${t.nombre} ${t.apellidos}${t.bloqueada ? html` <${DS.Badge} tone="error">Suspendida<//>` : ''}</td>
           <td class="small">${t.correo}<br />${telBonito(t.telefono)}</td>
           <td>${t.telefono_verificado_at ? html`<${DS.Badge} tone="verificado">Verificado<//>` : html`<${DS.Badge} tone="pendiente">Por verificar<//><br /><button type="button" class="linkish" disabled=${st.ocupado} onClick=${() => hacer(t.id, 'verificar_telefono', 'Celular marcado como verificado.')}>Marcar verificado</button>`}</td>
-          <td class="num">${t.solicitudes}</td><td class="nw">${fechaDia(diaISO(t.created_at))}</td>
+          <td class="num">${t.solicitudes}</td>
+          <td class="nw">${t.reclamos > 0 ? html`<${DS.Badge} tone=${t.reclamos >= 2 ? 'error' : 'neutral'}>${t.reclamos} ${t.reclamos === 1 ? 'reclamo' : 'reclamos'}<//>${t.reclamos_reembolsados > 0 ? html`<br /><span class="small muted">${t.reclamos_reembolsados} reembolsado${t.reclamos_reembolsados === 1 ? '' : 's'}</span>` : ''}` : html`<span class="muted">—</span>`}</td>
+          <td class="nw">${fechaDia(diaISO(t.created_at))}</td>
           <td><button type="button" class="linkish" disabled=${st.ocupado} onClick=${() => hacer(t.id, t.bloqueada ? 'desbloquear' : 'bloquear', t.bloqueada ? 'Cuenta reactivada.' : 'Cuenta suspendida.')}>${t.bloqueada ? 'Reactivar' : 'Suspender'}</button>
             ${' · '}${porBorrar === t.id
               ? html`<button type="button" class="linkish" style=${{ color: 'var(--danger)' }} disabled=${st.ocupado} onClick=${async () => { if (await correr(() => api.admin.eliminarDatos(t.id))) { toast('Datos personales eliminados.'); recargar(); } setPorBorrar(null); }}>Confirmar: eliminar sus datos para siempre</button>`
               : html`<button type="button" class="linkish" onClick=${() => setPorBorrar(t.id)}>Eliminar datos</button>`}</td></tr>`)}
       <//>`}
-      <p class="small muted" style=${{ marginTop: 12 }}>“Marcar verificado”: úsalo cuando el tutor te escriba por WhatsApp desde el mismo número que aparece aquí (el mensaje trae su correo para encontrarlo). “Eliminar datos” atiende una solicitud de eliminación de datos personales: borra nombre, contacto y domicilios, cierra la cuenta y no se puede deshacer.</p>
+      <p class="small muted" style=${{ marginTop: 12 }}>“Reclamos”: reportes de “El médico no se presentó” o de reembolso. En rojo, los tutores con 2 o más: revisa sus reportes con más cuidado. “Marcar verificado”: úsalo cuando el tutor te escriba por WhatsApp desde el mismo número que aparece aquí (el mensaje trae su correo para encontrarlo). “Eliminar datos” atiende una solicitud de eliminación de datos personales: borra nombre, contacto y domicilios, cierra la cuenta y no se puede deshacer.</p>
     <//>`;
   }}<//>`;
 }

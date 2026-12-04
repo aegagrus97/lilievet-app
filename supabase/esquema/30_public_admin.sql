@@ -249,6 +249,8 @@ AS $function$ declare v jsonb; begin
   select coalesce(jsonb_agg(x order by (x.estado = 'abierto') desc, x.created_at desc), '[]'::jsonb) into v from (
     select r.id, r.tipo, r.detalle, r.estado, r.decision, r.resolucion, r.version_medico, r.version_medico_at, r.created_at, r.resuelto_at, r.solicitud_id,
       s.llegada_at,
+      (select count(*) from app.reportes r2 where r2.autor_id = r.autor_id and r2.tipo in ('inasistencia_mvz', 'reembolso')) as autor_reclamos,
+      (select count(*) from app.reportes r2 where r2.autor_id = r.autor_id and r2.tipo in ('inasistencia_mvz', 'reembolso') and r2.decision = 'reembolsar') as autor_reembolsados,
       a.nombre || ' ' || a.apellidos as autor, a.rol as autor_rol, a.telefono as autor_telefono, a.correo as autor_correo,
       s.estado as solicitud_estado, s.inicia_at, s.servicio,
       (select pm.nombre || ' ' || pm.apellidos from app.perfiles pm where pm.id = s.mvz_id) as medico,
@@ -354,7 +356,10 @@ AS $function$ declare v jsonb; begin
   perform privado.exigir_admin();
   select coalesce(jsonb_agg(x order by x.created_at desc), '[]'::jsonb) into v from (
     select p.id, p.nombre, p.apellidos, p.correo, p.telefono, p.telefono_verificado_at, p.bloqueada, p.created_at,
-      (select count(*) from app.solicitudes s where s.tutor_id = p.id) as solicitudes
+      (select count(*) from app.solicitudes s where s.tutor_id = p.id) as solicitudes,
+      -- Reclamos: reportes de "no se presentó" o de reembolso (y cuántos se reembolsaron)
+      (select count(*) from app.reportes r where r.autor_id = p.id and r.tipo in ('inasistencia_mvz', 'reembolso')) as reclamos,
+      (select count(*) from app.reportes r where r.autor_id = p.id and r.tipo in ('inasistencia_mvz', 'reembolso') and r.decision = 'reembolsar') as reclamos_reembolsados
     from app.perfiles p where p.rol = 'tutor' order by p.created_at desc limit 500) x;
   return v;
 end $function$

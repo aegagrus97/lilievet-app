@@ -147,6 +147,15 @@ function Tarjeta({ s, P, abierta, recargar, autoPagar }) {
       <p class="small">Tienes <b>${falta(s.pagar_antes_de)}</b> para pagar. Si no, el horario se libera y no se cobra nada.</p>
       <div class="row"><${DS.Button} disabled=${st.ocupado} onClick=${pagar}>${st.ocupado ? 'Abriendo Mercado Pago…' : `Pagar cuota de ${money(s.cuota)}`}<//></div>
       <p class="small muted">El pago se hace en Mercado Pago. LilieVET no ve ni guarda los datos de tu tarjeta.</p>
+      <div class="sub-box stack-sm">
+        <p class="small"><b>¿Cuándo se reembolsa la cuota de servicio?</b></p>
+        <ul class="small lista-reembolso">
+          <li>Cancelas con más de ${P.horas_cancelacion} horas de anticipación: te la reembolsamos completa.</li>
+          <li>Cancelas con menos de ${P.horas_cancelacion} horas: no se reembolsa.</li>
+          <li>El médico veterinario cancela o no se presenta: te la reembolsamos completa.</li>
+          <li><b>Una vez que el médico veterinario te atiende, no se reembolsa.</b></li>
+        </ul>
+      </div>
     </div>`}
 
     ${s.pago && s.pago !== 'creado' && s.pago !== 'aprobado' && html`<${DS.Notice} tone="info">Cuota de servicio: ${PAGO[s.pago].toLowerCase()}.${s.pago === 'reembolso_pendiente' ? ' Mercado Pago la devuelve al mismo medio con el que pagaste; puede tardar unos días.' : ''}<//>`}

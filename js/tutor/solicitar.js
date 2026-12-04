@@ -267,7 +267,7 @@ export function Solicitar({ perfil }) {
       <${DS.BillSummary}
         items=${[{ label: `${SERVICIO[d.servicio]}${d.servicio === 'consulta' ? '' : ' (desde)'} · se paga directo al médico veterinario`, amount: rango }]}
         payNow=${P.cuota} payNowLabel="Cuota de servicio LilieVET · se paga aquí cuando un médico acepte" />
-      <p class="small muted">Hoy no se cobra nada. La cuota incluye IVA. Vacunas, medicamentos y productos también se pagan directo al médico veterinario.</p>
+      <p class="small muted">Hoy no se cobra nada. La cuota incluye IVA. Vacunas, medicamentos y productos también se pagan directo al médico veterinario. Una vez que el médico veterinario te atiende, la cuota de servicio no se reembolsa.</p>
       <div class="stack-sm">
         <label class="check"><input type="checkbox" checked=${d.confirma_domicilio} onChange=${set('confirma_domicilio')} />
           <span>Confirmo que <b>mi domicilio es correcto</b>: ${d.calle_numero}, ${d.colonia}, ${d.alcaldia}, C.P. ${d.cp}. Si no corresponde, el médico veterinario puede cancelar la consulta.</span></label>

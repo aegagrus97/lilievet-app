@@ -70,7 +70,7 @@ export function demoApi(quien) {
     ...MEDICOS.map((m, i) => ({ id: m.id, nombre: m.nombre.split(' ')[0], apellidos: m.nombre.split(' ').slice(1).join(' '), correo: `medico${i + 1}@ejemplo.mx`, telefono: '55' + String(23456789 + i), estado: 'aprobado', cedula: m.cedula,
       cedula_verificada_at: m.cedula_verificada_at, identidad_verificada_at: m.cedula_verificada_at, medios_pago: m.medios_pago, zonas: ['Coyoacán'], bloques: 12, precio_consulta: m.precio, comparte_telefono: true, recibe_solicitudes: true, created_at: en(-24 * 40) })),
   ];
-  const reportes = [{ id: 'r1', tipo: 'inasistencia_mvz', detalle: 'Esperé dos horas y el médico no llegó ni contestó el teléfono.', estado: 'abierto', created_at: en(-5), solicitud_id: 's9', autor: 'Tomás Rivas', autor_rol: 'tutor', autor_telefono: '5500000002', autor_correo: 'tomas@ejemplo.mx', solicitud_estado: 'realizada', inicia_at: bloque(-1, 10), servicio: 'consulta', medico: MEDICOS[2].nombre, medico_telefono: '5523456791', pago: 'aprobado', llegada_at: null, version_medico: 'Llegué a las 10:20, toqué el timbre varias veces y llamé al tutor dos veces sin respuesta.', version_medico_at: en(-3) }];
+  const reportes = [{ id: 'r1', tipo: 'inasistencia_mvz', detalle: 'Esperé dos horas y el médico no llegó ni contestó el teléfono.', estado: 'abierto', created_at: en(-5), solicitud_id: 's9', autor: 'Tomás Rivas', autor_rol: 'tutor', autor_telefono: '5500000002', autor_correo: 'tomas@ejemplo.mx', solicitud_estado: 'realizada', inicia_at: bloque(-1, 10), servicio: 'consulta', medico: MEDICOS[2].nombre, medico_telefono: '5523456791', pago: 'aprobado', autor_reclamos: 3, autor_reembolsados: 1, llegada_at: null, version_medico: 'Llegué a las 10:20, toqué el timbre varias veces y llamé al tutor dos veces sin respuesta.', version_medico_at: en(-3) }];
   let sesion = { user: { id: perfil.id } };
   const oyentes = new Set();
 
@@ -143,8 +143,8 @@ export function demoApi(quien) {
       resumen: () => espera({ medicos_pendientes: 1, medicos_aprobados: 3, tutores: 18, tutores_sin_verificar: 1, reportes_abiertos: 1, reembolsos_pendientes: 1, buscando: 2, por_pagar: 1, confirmadas: 4, realizadas_30d: 11, cuotas_30d: 1920, reembolsado_30d: 240, comision_30d: 158.72, retenciones_30d: 0, depositado_30d: 1761.28, pagos_sin_detalle_30d: 0, encuestas: 7 }),
       medicos: () => espera(adminMedicos),
       decidirMvz: async (id, accion) => { const m = adminMedicos.find((x) => x.id === id); if (accion === 'aprobar') { m.estado = 'aprobado'; m.cedula_verificada_at = m.identidad_verificada_at = en(0); } if (accion === 'suspender') m.estado = 'suspendido'; if (accion === 'reactivar') m.estado = 'aprobado'; },
-      tutores: () => espera([{ id: 't1', nombre: 'Tania', apellidos: 'Herrera Luna', correo: 'tania@ejemplo.mx', telefono: '5512345678', telefono_verificado_at: en(-200), bloqueada: false, created_at: en(-24 * 30), solicitudes: 4 },
-        { id: 't2', nombre: 'Tomás', apellidos: 'Rivas', correo: 'tomas@ejemplo.mx', telefono: '5500000002', telefono_verificado_at: null, bloqueada: false, created_at: en(-24 * 3), solicitudes: 1 }]),
+      tutores: () => espera([{ id: 't1', nombre: 'Tania', apellidos: 'Herrera Luna', correo: 'tania@ejemplo.mx', telefono: '5512345678', telefono_verificado_at: en(-200), bloqueada: false, created_at: en(-24 * 30), solicitudes: 4, reclamos: 0, reclamos_reembolsados: 0 },
+        { id: 't2', nombre: 'Tomás', apellidos: 'Rivas', correo: 'tomas@ejemplo.mx', telefono: '5500000002', telefono_verificado_at: null, bloqueada: false, created_at: en(-24 * 3), solicitudes: 1, reclamos: 3, reclamos_reembolsados: 1 }]),
       cuenta: async () => {},
       eliminarDatos: async () => {},
       solicitudes: () => espera(solicitudesTutor().map((s) => ({ ...s, tutor: 'Tania Herrera Luna', tutor_telefono: '5512345678', medico: s.medico?.nombre || null }))),

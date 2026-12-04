@@ -501,3 +501,5 @@ label.lv-btn:focus-within { box-shadow: var(--focus-ring); }
 /* CAPTCHA (Turnstile): sin espacio cuando no se muestra la casilla */
 .captcha:empty { display: none; }
 .captcha { display: flex; justify-content: center; }
+
+.lista-reembolso { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }

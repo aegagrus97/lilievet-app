@@ -66,13 +66,9 @@ Estos tres no se arreglan con código; se cierran en los paneles de Supabase y G
 2. ~~**Proteger la cuenta de GitHub y la rama `main`.**~~ **Resuelto el 3 dic 2026** (dos pasos y regla "Proteger main").
 3. **Revisar Supabase Auth:** CAPTCHA en registro e inicio de sesión, contraseña mínima de 10 caracteres también en el servidor, confirmación de correo obligatoria, protección de contraseñas filtradas y límite de SMS por hora.
 
-### Pendiente: correo de los avisos con dominio propio (20 nov 2026)
+### Hecho: correo de los avisos con dominio propio (3 dic 2026)
 
-Los avisos por correo salen por **Resend** (cuenta abierta con catiamimbrera@gmail.com). Hoy el remitente es el de prueba, `LilieVET <onboarding@resend.dev>`, y con él Resend **solo entrega a catiamimbrera@gmail.com**: el resto de los usuarios no recibe correos todavía. Cuando se compre el dominio:
-
-1. En Resend → **Domains → Add Domain**, escribir el dominio y copiar los registros DNS (SPF, DKIM) en el lugar donde se compró. Esperar a que diga **Verified**.
-2. En Supabase → **Edge Functions → Secrets**, cambiar `MAIL_FROM` a `LilieVET <avisos@tudominio.mx>`. La clave `RESEND_API_KEY` no cambia.
-3. Probar con una cuenta que use otro correo (por ejemplo, la veterinaria de prueba).
+Los avisos salen de `LilieVET <avisos@lilievet.com>` (dominio verificado en Resend) y llegan a cualquier correo, no solo al de prueba.
 
 ### Pendiente: verificar el celular con código por WhatsApp (20 nov 2026)
 
@@ -160,6 +156,11 @@ Para que un tutor no pueda decir que el médico no fue y pedir la cuota de vuelt
 
 - **Código de visita.** Cada consulta tiene un código de 4 números (`app.solicitudes.codigo_visita`). El tutor lo ve en su consulta confirmada y se lo da al médico al llegar. El médico lo escribe en Solicitudes (de 1 hora antes a 6 horas después del horario; máximo 10 intentos por hora) y queda guardada la hora (`llegada_at`). Sirve como prueba en el Panel y ante un contracargo en Mercado Pago.
 - **Versión del médico.** Si el tutor reporta "El médico no se presentó" o pide reembolso, al médico le llega un aviso para contar su versión en 48 horas desde la consulta en Solicitudes. En el Panel, cada reporte muestra si hubo registro de llegada con código y la versión del médico antes de decidir.
+
+## Regla: reclamos de tutores y cuota no reembolsable una vez atendido (3 dic 2026)
+
+- **Reclamos.** El Panel cuenta, por tutor, sus reportes de "El médico no se presentó" o de reembolso, y cuántos se reembolsaron. En Tutores aparece la columna "Reclamos" (en rojo con 2 o más) y en cada reporte de un tutor con 2 o más, un aviso para revisarlo con más cuidado.
+- **Cuota.** Al pagar, el tutor ve cuándo se reembolsa la cuota (más de 24 h antes: sí; menos: no; si el médico cancela o no se presenta: sí; **una vez que el médico lo atiende: no**). La misma frase aparece en el resumen antes de enviar la solicitud. Falta que los Términos y Condiciones de lilievet.com/terminos lo digan igual (se publican fuera de este repositorio).
 
 ## Ver el diseño sin conectar nada
 
