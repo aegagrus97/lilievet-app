@@ -104,6 +104,15 @@ export const nombreCorto = (p) => (p?.nombre || '').split(' ')[0];
 export const quitarTitulo = (t) => String(t || '').replace(/^\s*((dra|dr|doctora|doctor|mvz|m\.\s*v\.\s*z|mtra|mtro|lic)(\.\s*|\s+))+/i, '').trim();
 export const fechaHora = (d) => `${fechaCorta(d)}, ${hora(d)}`;
 export const soloDigitos = (t) => String(t || '').replace(/\D/g, '');
+// Contacto entre tutor y médico: WhatsApp primero (en computadora, "tel:" abre FaceTime u otra app de llamadas)
+export const enlaceWhatsapp = (tel) => `https://wa.me/52${String(tel || '').replace(/\D/g, '')}`;
+export function Contacto({ tel }) {
+  return html`<span class="contacto">
+    <a href=${enlaceWhatsapp(tel)} target="_blank" rel="noopener noreferrer"><b>${telBonito(tel)}</b></a>
+    <a class="contacto-wa" href=${enlaceWhatsapp(tel)} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+    <a class="contacto-tel" href=${'tel:+52' + tel}>Llamar</a>
+  </span>`;
+}
 export const telBonito = (t) => { const d = soloDigitos(t); return d.length === 10 ? `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}` : d; };
 
 // Fecha (AAAA-MM-DD) en hora de CDMX de un instante

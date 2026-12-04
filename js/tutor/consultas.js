@@ -1,5 +1,5 @@
 // Consultas del tutor: estado, pago de la cuota, contacto del médico, cancelación, reagenda, reporte y encuesta.
-import { html, DS, Icon, useState, useEffect, SERVICIO, ESPECIE, mascotaTxt, ESTADO, OPCION, PAGO, REPORTE, MEDIO_PAGO, ventana, hora, falta, fechaDia, diaISO, fechaHora, telBonito, money, leyenda, MOTIVOS_TUTOR } from '../lib.js';
+import { html, Contacto, DS, Icon, useState, useEffect, SERVICIO, ESPECIE, mascotaTxt, ESTADO, OPCION, PAGO, REPORTE, MEDIO_PAGO, ventana, hora, falta, fechaDia, diaISO, fechaHora, telBonito, money, leyenda, MOTIVOS_TUTOR } from '../lib.js';
 import { api } from '../api.js';
 import { PageHead, useDatos, ir, useToast, ErrorCarga, Cargando } from '../shell.js';
 import { useAccion, FormReporte, ElegirMotivo } from '../cuenta.js';
@@ -135,7 +135,7 @@ function Tarjeta({ s, P, abierta, recargar, autoPagar }) {
     ${m && ['por_pagar', 'confirmada', 'realizada'].includes(s.estado) && html`<div class="sub-box stack-sm">
       <p><b>${leyenda(m)}.</b></p>
       <div><${DS.Badge} tone="verificado">Cédula verificada el ${fechaDia(diaISO(m.cedula_verificada_at))}<//></div>
-      ${m.telefono && html`<p>Celular: <a href=${'tel:+52' + m.telefono}><b>${telBonito(m.telefono)}</b></a></p>`}
+      ${m.telefono && html`<p>Celular: <${Contacto} tel=${m.telefono} /></p>`}
       ${m.medios_pago?.length > 0 && html`<p class="small muted">Acepta: ${m.medios_pago.map((x) => MEDIO_PAGO[x]).join(', ').toLowerCase()}.</p>`}
     </div>`}
 

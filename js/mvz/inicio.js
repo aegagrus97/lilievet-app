@@ -1,5 +1,5 @@
 // Solicitudes del médico veterinario: aceptar o rechazar, consultas confirmadas con contacto, cancelar y reagendar.
-import { html, DS, Icon, useState, useEffect, SERVICIO, ESPECIE, HORAS, bloqueTxt, ventana, falta, telBonito, money, hoyISO, fechaHora, mascotaTxt, MOTIVOS_MVZ, SIN_ADVERTENCIA } from '../lib.js';
+import { html, Contacto, DS, Icon, useState, useEffect, SERVICIO, ESPECIE, HORAS, bloqueTxt, ventana, falta, telBonito, money, hoyISO, fechaHora, mascotaTxt, MOTIVOS_MVZ, SIN_ADVERTENCIA } from '../lib.js';
 import { api } from '../api.js';
 import { PageHead, useDatos, ir, useToast, ErrorCarga, Cargando } from '../shell.js';
 import { Caja, useAccion, FormReporte, ElegirMotivo } from '../cuenta.js';
@@ -206,7 +206,7 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
     ${s.estado === 'por_pagar' && html`<p class="small muted">Cuando el tutor pague la cuota de servicio, la consulta queda confirmada y aquí aparecen sus datos. Si no paga a tiempo, el horario se libera solo.</p>`}
     ${c && html`<dl class="datos sub-box">
       <dt>Tutor</dt><dd>${c.nombre}</dd>
-      <dt>Celular</dt><dd><a href=${'tel:+52' + c.telefono}><b>${telBonito(c.telefono)}</b></a></dd>
+      <dt>Celular</dt><dd><${Contacto} tel=${c.telefono} /></dd>
       <dt>Domicilio</dt><dd>${c.calle_numero}, ${s.colonia}, ${s.alcaldia}, C.P. ${c.cp}</dd>
       ${c.referencias && html`<dt>Referencias</dt><dd>${c.referencias}</dd>`}
       <dt>Cobras</dt><dd>${money(s.precio_servicio)}${s.servicio === 'consulta' ? '' : ' o más'}, directo al tutor</dd>
