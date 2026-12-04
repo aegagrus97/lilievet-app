@@ -54,7 +54,7 @@ Corregido ese día:
 
 Pendientes que no se pueden cerrar desde el código (ver el README principal):
 
-- ~~Proyecto anterior de Supabase `LilieVET-v3-2` activo, con su clave en el repo público `lilieVET`.~~ **Pausado el 16 nov 2026.** Falta archivar ese repositorio y su página.
+- ~~Proyecto anterior de Supabase `LilieVET-v3-2` activo, con su clave en el repo público `lilieVET`.~~ **Pausado el 16 nov 2026.** El repositorio quedó archivado y su página despublicada el 3 dic 2026.
 - ~~La rama `main` no estaba protegida.~~ **Resuelto el 3 dic 2026:** verificación en dos pasos en GitHub y regla "Proteger main" (no se puede borrar ni forzar la rama).
 - Configuración de Supabase Auth por confirmar: ~~CAPTCHA~~ (activado el 3 dic 2026), largo mínimo de contraseña, confirmación de correo y límites de SMS.
 
@@ -68,4 +68,4 @@ Se compararon las 84 funciones de la base con esta carpeta. Faltaban `admin_dema
 
 Funciones nuevas revisadas (`admin_demanda`, `guardar_foto_mvz`, `registrar_llegada`, `pedir_reagenda`, `horarios_reagenda`, `responder_reporte_mvz`, `responder_reporte_tutor`, `soy_mvz`, `srv_montos_pago`): todas comprueban quién llama y solo tocan datos de esa cuenta; `anon` no ejecuta ninguna. `registrar_llegada` limita a 10 intentos por hora para que no se pueda adivinar el código de visita.
 
-La Edge Function `webhook-pago` se desactivó el mismo día (versión 6: exige sesión y responde 410 a todo). Falta borrarla desde el panel de Supabase.
+La Edge Function `webhook-pago` se desactivó y luego se borró el mismo día.
