@@ -20,6 +20,10 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = clave("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
 const SERVICE_KEY = clave("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
 const MP_TOKEN = Deno.env.get("MP_ACCESS_TOKEN") ?? "";
+// SOLO EN MODO PRUEBA: correo del comprador de prueba de Mercado Pago. Mercado Pago no deja mezclar una cuenta
+// vendedora de prueba con el correo real del tutor ("Una de las partes ... es de prueba").
+// Al pasar a credenciales de producción, BORRA el secreto MP_PAYER_PRUEBA.
+const MP_PAYER_PRUEBA = (Deno.env.get("MP_PAYER_PRUEBA") ?? "").trim();
 const APP_URL = (Deno.env.get("APP_URL") ?? "").replace(/\/+$/, "") + "/";
 const ORIGEN = APP_URL.length > 1 ? new URL(APP_URL).origin : "";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -69,7 +73,7 @@ Deno.serve(async (req) => {
         items: [{ id: "cuota-servicio", title: prep.titulo, quantity: 1, currency_id: "MXN", unit_price: prep.monto }],
         external_reference: prep.pago_id,
         // Nombre y apellidos del tutor: Mercado Pago los pide para aprobar más pagos (medición de calidad)
-        payer: { email: prep.correo, name: String(prep.nombre ?? "").slice(0, 60), surname: String(prep.apellidos ?? "").slice(0, 80) },
+        payer: { email: MP_PAYER_PRUEBA || prep.correo, name: String(prep.nombre ?? "").slice(0, 60), surname: String(prep.apellidos ?? "").slice(0, 80) },
         notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
         back_urls: { success: `${APP_URL}#/consultas`, pending: `${APP_URL}#/consultas`, failure: `${APP_URL}#/consultas` },
         auto_return: "approved",
