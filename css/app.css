@@ -497,3 +497,7 @@ label.lv-btn:focus-within { box-shadow: var(--focus-ring); }
 /* Contacto tutor ↔ médico: número (abre WhatsApp), WhatsApp y Llamar */
 .contacto { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--espacio-3); }
 .contacto-wa, .contacto-tel { font-size: 14px; }
+
+/* CAPTCHA (Turnstile): sin espacio cuando no se muestra la casilla */
+.captcha:empty { display: none; }
+.captcha { display: flex; justify-content: center; }

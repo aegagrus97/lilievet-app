@@ -1,5 +1,5 @@
 // Pantallas de acceso: entrar, crear cuenta, recuperar y cambiar contraseña.
-import { html, DS, Icon, useState, quitarTitulo, soloDigitos } from './lib.js';
+import { html, DS, Icon, useState, useEffect, useRef, quitarTitulo, soloDigitos } from './lib.js';
 import { api } from './api.js';
 import { ir } from './shell.js';
 import { EnlaceDoc } from './legal.js';
@@ -33,6 +33,52 @@ function Marco({ children }) {
   </div>`;
 }
 
+// ───────── CAPTCHA (Cloudflare Turnstile) ─────────
+// Casi siempre se resuelve solo y no se ve; solo aparece la casilla si Cloudflare tiene dudas.
+// Cada token sirve una vez: después de cada intento se pide uno nuevo.
+const SITE_KEY = (window.LV_CONFIG || {}).turnstileSiteKey || '';
+let cargaTurnstile = null;
+function cargarTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!cargaTurnstile) {
+    cargaTurnstile = new Promise((ok, mal) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true;
+      sc.onload = () => (window.turnstile ? ok(window.turnstile) : mal(new Error('turnstile')));
+      sc.onerror = () => { cargaTurnstile = null; mal(new Error('turnstile')); };
+      document.head.appendChild(sc);
+    });
+  }
+  return cargaTurnstile;
+}
+
+// Devuelve [token, reiniciar, nodo, falla]. Sin Site Key no hace nada y el token es undefined.
+function useCaptcha() {
+  const caja = useRef(null);
+  const id = useRef(null);
+  const [token, setToken] = useState('');
+  const [falla, setFalla] = useState(false);
+  useEffect(() => {
+    if (!SITE_KEY) return undefined;
+    let vivo = true;
+    cargarTurnstile().then((t) => {
+      if (!vivo || !caja.current) return;
+      id.current = t.render(caja.current, {
+        sitekey: SITE_KEY, language: 'es', theme: 'auto', appearance: 'interaction-only', action: 'acceso',
+        callback: (tk) => { setToken(tk); setFalla(false); },
+        'expired-callback': () => setToken(''),
+        'error-callback': () => { setToken(''); setFalla(true); },
+      });
+    }).catch(() => vivo && setFalla(true));
+    return () => { vivo = false; try { if (id.current !== null) window.turnstile.remove(id.current); } catch (e) { /* ya no está */ } };
+  }, []);
+  const reiniciar = () => { setToken(''); try { if (id.current !== null) window.turnstile.reset(id.current); } catch (e) { /* nada */ } };
+  const nodo = SITE_KEY ? html`<div class="captcha" ref=${caja}></div>
+    ${falla && html`<p class="small" style=${{ color: 'var(--danger)' }}>No pudimos comprobar que eres una persona. Recarga la página; si sigue, desactiva el bloqueador de anuncios para este sitio.</p>`}` : null;
+  return [SITE_KEY ? token : undefined, reiniciar, nodo, SITE_KEY && !token];
+}
+
 const conEnvio = (fn, setEnviando, setError) => async (e) => {
   e.preventDefault();
   setError(null); setEnviando(true);
@@ -45,14 +91,16 @@ export function Entrar() {
   const [pass, setPass] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
-  const enviar = conEnvio(() => api.entrar(correo, pass), setEnviando, setError);
+  const [captcha, reiniciarCaptcha, nodoCaptcha, esperando] = useCaptcha();
+  const enviar = conEnvio(async () => { try { await api.entrar(correo, pass, captcha); } finally { reiniciarCaptcha(); } }, setEnviando, setError);
   return html`<${Marco}>
     <div><h1 class="titulo-2">Entra a tu cuenta</h1><p class="muted small" style=${{ marginTop: 4 }}>Tutores y médicos veterinarios entran aquí.</p></div>
     <form class="stack" onSubmit=${enviar} noValidate=${true}>
       <${DS.Field} label="Correo" type="email" autoComplete="email" required value=${correo} onChange=${(e) => setCorreo(e.target.value)} />
       <${DS.Field} label="Contraseña" type="password" autoComplete="current-password" required value=${pass} onChange=${(e) => setPass(e.target.value)} />
+      ${nodoCaptcha}
       ${error && html`<${DS.Notice} tone="error">${error}<//>`}
-      <${DS.Button} type="submit" block disabled=${enviando || !correo || !pass}>${enviando ? 'Entrando…' : 'Entrar'}<//>
+      <${DS.Button} type="submit" block disabled=${enviando || !correo || !pass || esperando}>${enviando ? 'Entrando…' : esperando ? 'Verificando…' : 'Entrar'}<//>
       <div class="spread small">
         <button type="button" class="linkish" onClick=${() => ir('recuperar')}>Olvidé mi contraseña</button>
       </div>
@@ -70,6 +118,7 @@ export function Registro() {
   const [error, setError] = useState(null);
   const [toque, setToque] = useState(false);
   const [listo, setListo] = useState(false);
+  const [captcha, reiniciarCaptcha, nodoCaptcha, esperando] = useCaptcha();
   const set = (k) => (e) => setD({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const mvz = d.rol === 'mvz';
 
@@ -90,7 +139,9 @@ export function Registro() {
   const enviar = async (e) => {
     e.preventDefault(); setToque(true);
     if (!valido) return;
-    await conEnvio(async () => { await api.registrar({ ...d, nombre: quitarTitulo(d.nombre) }); setListo(true); }, setEnviando, setError)(e);
+    await conEnvio(async () => {
+      try { await api.registrar({ ...d, nombre: quitarTitulo(d.nombre), captcha }); setListo(true); } finally { reiniciarCaptcha(); }
+    }, setEnviando, setError)(e);
   };
 
   if (listo) {
@@ -129,8 +180,9 @@ export function Registro() {
           <span>Leí y acepto la <${EnlaceDoc} doc="carta" />: presto mis servicios de forma independiente.</span></label>`}
         ${mvz && errCasilla('carta')}
       </div>
+      ${nodoCaptcha}
       ${error && html`<${DS.Notice} tone="error">${error}<//>`}
-      <${DS.Button} type="submit" block disabled=${enviando}>${enviando ? 'Creando tu cuenta…' : 'Crear cuenta'}<//>
+      <${DS.Button} type="submit" block disabled=${enviando || esperando}>${enviando ? 'Creando tu cuenta…' : esperando ? 'Verificando…' : 'Crear cuenta'}<//>
     </form>
     <p class="small muted">¿Ya tienes cuenta? <button type="button" class="linkish" onClick=${() => ir('entrar')}>Entra aquí</button></p>
   <//>`;
@@ -141,15 +193,17 @@ export function Recuperar() {
   const [listo, setListo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
-  const enviar = conEnvio(async () => { await api.recuperar(correo); setListo(true); }, setEnviando, setError);
+  const [captcha, reiniciarCaptcha, nodoCaptcha, esperando] = useCaptcha();
+  const enviar = conEnvio(async () => { try { await api.recuperar(correo, captcha); setListo(true); } finally { reiniciarCaptcha(); } }, setEnviando, setError);
   return html`<${Marco}>
     <div><h1 class="titulo-2">Recupera tu contraseña</h1><p class="muted small" style=${{ marginTop: 4 }}>Te mandamos un enlace a tu correo para crear una nueva.</p></div>
     ${listo
       ? html`<${DS.Notice} tone="exito" title="Listo.">Si ese correo tiene una cuenta, en unos minutos llega el enlace. Revisa también tu carpeta de spam.<//>`
       : html`<form class="stack" onSubmit=${enviar} noValidate=${true}>
           <${DS.Field} label="Correo" type="email" autoComplete="email" value=${correo} onChange=${(e) => setCorreo(e.target.value)} />
+          ${nodoCaptcha}
           ${error && html`<${DS.Notice} tone="error">${error}<//>`}
-          <${DS.Button} type="submit" block disabled=${enviando || !correo}>${enviando ? 'Enviando…' : 'Enviar enlace'}<//>
+          <${DS.Button} type="submit" block disabled=${enviando || !correo || esperando}>${enviando ? 'Enviando…' : esperando ? 'Verificando…' : 'Enviar enlace'}<//>
         </form>`}
     <p class="small"><button type="button" class="linkish" onClick=${() => ir('entrar')}>Volver a entrar</button></p>
   <//>`;

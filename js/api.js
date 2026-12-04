@@ -14,6 +14,7 @@ function demoPedido() {
 // Los mensajes de la base (código P0001) ya vienen en español y se muestran tal cual.
 // Cualquier otro error se cambia por un texto genérico: nunca se enseñan detalles internos.
 const MAPA = [
+  [/captcha/i, 'No pudimos comprobar que eres una persona. Recarga la página e intenta de nuevo.'],
   [/invalid login credentials/i, 'Correo o contraseña incorrectos.'],
   [/email not confirmed/i, 'Confirma tu correo con el enlace que te enviamos y vuelve a entrar.'],
   [/already (been )?registered/i, 'Ya existe una cuenta con ese correo.'],
@@ -55,12 +56,13 @@ function supabaseApi() {
     mode: 'supabase',
     async session() { return (await sb.auth.getSession()).data.session; },
     onAuth(cb) { const { data } = sb.auth.onAuthStateChange((e, s) => cb(s, e)); return () => data.subscription.unsubscribe(); },
-    async entrar(correo, password) { ok(await sb.auth.signInWithPassword({ email: correo.trim(), password })); },
+    async entrar(correo, password, captchaToken) { ok(await sb.auth.signInWithPassword({ email: correo.trim(), password, options: { captchaToken } })); },
     async registrar(d) {
       ok(await sb.auth.signUp({
         email: d.correo.trim(), password: d.password,
         options: {
           emailRedirectTo: location.origin + location.pathname,
+          captchaToken: d.captcha,
           data: {
             rol: d.rol, nombre: d.nombre.trim(), apellidos: d.apellidos.trim(), telefono: soloDigitos(d.telefono),
             acepta_terminos: d.terminos ? 'true' : 'false', acepta_privacidad: d.privacidad ? 'true' : 'false',
@@ -69,8 +71,8 @@ function supabaseApi() {
         },
       }));
     },
-    async recuperar(correo) {
-      ok(await sb.auth.resetPasswordForEmail(correo.trim(), { redirectTo: location.origin + location.pathname + '#/nueva-contrasena' }));
+    async recuperar(correo, captchaToken) {
+      ok(await sb.auth.resetPasswordForEmail(correo.trim(), { redirectTo: location.origin + location.pathname + '#/nueva-contrasena', captchaToken }));
     },
     async nuevaContrasena(password) { ok(await sb.auth.updateUser({ password })); },
     async salir() { await sb.auth.signOut(); },
