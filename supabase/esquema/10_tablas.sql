@@ -297,3 +297,19 @@ create table app.intentos (
 );
 alter table app.intentos enable row level security;
 CREATE INDEX intentos_cuenta_id_accion_created_at_idx ON app.intentos USING btree (cuenta_id, accion, created_at);
+
+-- Búsquedas de tutores que no encontraron horario (para el Panel, sección Demanda). Una por tutor, alcaldía, servicio y día.
+create table app.demanda_sin_medico (
+  id bigint generated always as identity,
+  tutor_id uuid not null,
+  alcaldia text not null,
+  servicio text not null,
+  fecha date not null default ((now() AT TIME ZONE 'America/Mexico_City'::text))::date,
+  hay_medicos_en_zona boolean not null,
+  created_at timestamp with time zone not null default now(),
+  constraint demanda_sin_medico_pkey PRIMARY KEY (id),
+  constraint demanda_sin_medico_tutor_id_fkey FOREIGN KEY (tutor_id) REFERENCES app.perfiles(id) ON DELETE CASCADE
+);
+alter table app.demanda_sin_medico enable row level security;
+CREATE UNIQUE INDEX demanda_sin_medico_unica ON app.demanda_sin_medico USING btree (tutor_id, alcaldia, servicio, fecha);
+CREATE INDEX demanda_sin_medico_fecha ON app.demanda_sin_medico USING btree (fecha);

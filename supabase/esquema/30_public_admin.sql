@@ -358,3 +358,27 @@ AS $function$ declare v jsonb; begin
     from app.perfiles p where p.rol = 'tutor' order by p.created_at desc limit 500) x;
   return v;
 end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.admin_demanda()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$ declare v jsonb; begin
+  perform privado.exigir_admin();
+  select coalesce(jsonb_agg(x order by x.tutores desc, x.busquedas desc), '[]'::jsonb) into v from (
+    select d.alcaldia,
+      count(*) as busquedas,
+      count(distinct d.tutor_id) as tutores,
+      count(*) filter (where d.servicio = 'consulta') as consulta,
+      count(*) filter (where d.servicio = 'vacunacion') as vacunacion,
+      count(*) filter (where d.servicio = 'desparasitacion') as desparasitacion,
+      bool_or(not d.hay_medicos_en_zona) as sin_medicos,
+      max(d.created_at) as ultima,
+      (select count(*) from app.mvz_zonas z join app.mvz m on m.id = z.mvz_id where z.alcaldia = d.alcaldia and m.estado = 'aprobado') as medicos_hoy
+    from app.demanda_sin_medico d
+    where d.fecha >= (now() at time zone 'America/Mexico_City')::date - 90
+    group by d.alcaldia) x;
+  return v;
+end $function$

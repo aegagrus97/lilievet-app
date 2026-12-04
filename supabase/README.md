@@ -61,3 +61,11 @@ Pendientes que no se pueden cerrar desde el código (ver el README principal):
 ## Fotos de los médicos veterinarios (20 nov 2026)
 
 Bucket público `fotos-mvz` (1 MB, solo JPG) con políticas en `storage.objects`: cada médico solo sube, lista y borra en su carpeta `<id>/<número>.jpg` (ver `esquema/70_fotos_mvz.sql`). La app recorta y reduce la foto en el navegador (600 px), lo que además borra los metadatos del archivo, como la ubicación GPS. Cuando el Panel usa "Quitar foto" o se eliminan los datos de una cuenta, la foto deja de mostrarse, pero el archivo se queda en Storage: si hace falta borrarlo, se hace desde Supabase → Storage → fotos-mvz.
+
+## Revisión del 3 de diciembre de 2026
+
+Se compararon las 84 funciones de la base con esta carpeta. Faltaban `admin_demanda` (Panel, sección Demanda), la tabla `app.demanda_sin_medico` y el registro de búsquedas sin horario dentro de `bloques_en_zona`; ya están copiados. Otras diferencias eran solo comentarios que existen aquí y no en la base.
+
+Funciones nuevas revisadas (`admin_demanda`, `guardar_foto_mvz`, `registrar_llegada`, `pedir_reagenda`, `horarios_reagenda`, `responder_reporte_mvz`, `responder_reporte_tutor`, `soy_mvz`, `srv_montos_pago`): todas comprueban quién llama y solo tocan datos de esa cuenta; `anon` no ejecuta ninguna. `registrar_llegada` limita a 10 intentos por hora para que no se pueda adivinar el código de visita.
+
+Sigue activa la Edge Function `webhook-pago`: solo registra en el log lo que recibe y no toca la base, pero acepta avisos sin firma. Está en la lista para borrarla.

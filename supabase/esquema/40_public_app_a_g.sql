@@ -50,6 +50,13 @@ begin
     where c.inicia >= v_desde and privado.disponible(c.mvz_id, p_alcaldia, p_servicio, c.inicia)
     group by c.inicia
   ) b;
+  -- Sin horarios: se anota la búsqueda (una por tutor, alcaldía, servicio y día) para el Panel
+  if v = '[]'::jsonb then
+    insert into app.demanda_sin_medico (tutor_id, alcaldia, servicio, hay_medicos_en_zona)
+    values (p.id, p_alcaldia, p_servicio,
+            exists (select 1 from app.mvz_zonas z join app.mvz m on m.id = z.mvz_id where z.alcaldia = p_alcaldia and m.estado = 'aprobado'))
+    on conflict do nothing;
+  end if;
   return v;
 end $function$
 ;
@@ -107,7 +114,6 @@ declare
   s app.solicitudes;
   v_reembolso boolean := false;
   v_estado text := 'cancelada_tutor';
-  -- Motivo elegido de la lista (opcional para compatibilidad con versiones anteriores de la app)
   v_motivo text := nullif(privado.txt(p_motivo, 0, 300, 'El motivo'), '');
 begin
   select * into s from app.solicitudes where id = p_solicitud and tutor_id = t.id for update;
