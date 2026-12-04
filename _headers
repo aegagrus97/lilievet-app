@@ -3,8 +3,9 @@
 #  solo en GitHub Pages, estas cabeceras NO se envían y la única protección real contra ser puesta
 #  en un <iframe> ajeno es el script js/guardia.js, que depende de que JavaScript esté activo.
 #  Para que esto se aplique de verdad, hay que publicar en Cloudflare Pages o Netlify.)
+# Debe permitir lo mismo que la política del index.html (incluido Cloudflare Turnstile): el navegador aplica las dos.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://wqxirebttvrodhqddsag.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://wqxirebttvrodhqddsag.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
