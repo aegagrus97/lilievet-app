@@ -48,6 +48,16 @@ Un pendiente real y una capa que vive fuera del navegador:
 1. **Las cabeceras de `_headers` no se están aplicando.** Mientras la app esté publicada solo en GitHub Pages (como dice el enlace arriba), ese archivo se ignora: no hay `Strict-Transport-Security`, `X-Content-Type-Options` ni protección real contra iframes (`frame-ancestors` no funciona en `<meta>`, así que hoy esa protección depende solo de que `js/guardia.js` pueda ejecutarse). Para que esas cabeceras se envíen de verdad hay que publicar en **Cloudflare Pages** o **Netlify** en vez de GitHub Pages.
 2. **La autorización del servidor ya está versionada y revisada.** Las funciones de Supabase, sus permisos y las Edge Functions están copiadas en [`supabase/`](supabase/README.md), con el resultado de la revisión del 15 de noviembre de 2026 y cuatro pendientes menores. Si cambias algo en Supabase, actualiza esa carpeta en el mismo cambio.
 
+### Pendientes (3 dic 2026)
+
+- [ ] **Al pasar Mercado Pago a credenciales de producción, BORRAR el secreto `MP_PAYER_PRUEBA`** (Supabase → Edge Functions → Secrets). Si se queda, los cobros reales salen con el correo del comprador de prueba y fallan.
+- [ ] En Mercado Pago → Webhooks, poner también en **Producción** la URL `https://wqxirebttvrodhqddsag.supabase.co/functions/v1/mp-webhook` con el evento **Pagos**, y desmarcar "Order (Mercado Pago)" y "Pedidos comerciales".
+- [ ] Borrar la función `webhook-pago` en Supabase → Edge Functions (ya no se usa; el webhook activo es `mp-webhook`).
+- [ ] **Contraseñas filtradas** (Auth → Attack Protection → "Prevent use of leaked passwords"): solo disponible en el plan Pro de Supabase. Activarla al pasar a Pro.
+- [ ] **14 dic 2026:** revisar si los correos de avisos (avisos@lilievet.com) siguen cayendo en spam en Outlook. DMARC (`p=none`) agregado el 3 dic; si sigue, revisar los reportes DMARC que llegan a hola@lilievet.com y el panel de Resend.
+
+Hecho el 3 dic 2026: cobro seguro restaurado (`crear-pago` con Checkout Pro clásico, sesión obligatoria, monto de la base, regreso a `APP_URL#/consultas`, nombre y apellidos del tutor) y probado de punta a punta; mensaje claro cuando se acaba el cupo de correos; límites de Auth (100 correos/h, 60 entradas/registros cada 5 min); rama `main` protegida (sin borrar ni force push) y 2FA en GitHub; CAPTCHA invisible de Cloudflare Turnstile en entrar, crear cuenta y recuperar contraseña.
+
 ### Pendientes de la revisión "como atacante" (16 nov 2026)
 
 Estos tres no se arreglan con código; se cierran en los paneles de Supabase y GitHub:
