@@ -52,7 +52,7 @@ Lo que vive fuera del navegador:
 
 - [ ] **Al pasar Mercado Pago a credenciales de producción, BORRAR el secreto `MP_PAYER_PRUEBA`** (Supabase → Edge Functions → Secrets). Si se queda, los cobros reales salen con el correo del comprador de prueba y fallan.
 - [ ] En Mercado Pago → Webhooks, poner también en **Producción** la URL `https://wqxirebttvrodhqddsag.supabase.co/functions/v1/mp-webhook` con el evento **Pagos**, y desmarcar "Order (Mercado Pago)" y "Pedidos comerciales".
-- [ ] Borrar la función `webhook-pago` en Supabase → Edge Functions. Ya está desactivada (3 dic 2026: exige sesión y responde 410); falta borrarla, que solo se puede desde el panel.
+- [x] Borrar la función `webhook-pago` en Supabase → Edge Functions. Hecho el 3 dic 2026 (ya no existe; el webhook activo es `mp-webhook`).
 - [ ] **Contraseñas filtradas** (Auth → Attack Protection → "Prevent use of leaked passwords"): solo disponible en el plan Pro de Supabase. Activarla al pasar a Pro.
 - [ ] **14 dic 2026:** revisar si los correos de avisos (avisos@lilievet.com) siguen cayendo en spam en Outlook. DMARC (`p=none`) agregado el 3 dic; si sigue, revisar los reportes DMARC que llegan a hola@lilievet.com y el panel de Resend.
 
