@@ -15,3 +15,7 @@
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
   ! Access-Control-Allow-Origin
+
+# La Carta del Médico Veterinario no se indexa en buscadores
+/carta-medico.html
+  X-Robots-Tag: noindex, nofollow
