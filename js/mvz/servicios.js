@@ -149,5 +149,6 @@ export function Servicios({ perfil, onPerfil }) {
     ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
     <${BotonGuardar} pendiente=${pendiente} estado=${estado} onClick=${guardar} texto="Guardar servicios" listo="Servicios guardados" hayAlgo=${!!(m.cedula || m.precio_consulta || m.precio_vacunacion || m.precio_desparasitacion)} />
     <p class="small muted">Las recetas y documentos clínicos son tuyos: van con tus datos y tu cédula, sin la marca ni el teléfono de LilieVET.</p>
+    <p class="small"><a href="#/carta">Ver o descargar la Carta de Aceptación que aceptaste</a></p>
   </div>`;
 }

@@ -14,6 +14,7 @@ Es una **referencia para revisar y auditar**, no un instalador: la base real sig
 | `esquema/40_…` y `41_…` | Funciones que llama la app (tutor y médico) | Idéntico byte por byte |
 | `esquema/50_public_srv.sql` | 9 funciones solo para el servidor (`srv_*`) | Idéntico byte por byte |
 | `esquema/60_permisos_y_tareas.sql` | Permisos, disparadores, tarea programada y parámetros | Reconstruido desde el catálogo |
+| `esquema/80_carta_mvz.sql` | Carta de Aceptación privada (5 dic 2026): tabla `app.documentos`, `carta_mvz`, `aceptar_carta` y cambios a `al_crear_cuenta`, `mi_perfil` y `admin_decidir_mvz`. **Sin el texto de la carta** (este repo es público) | Copia de la migración |
 | `functions/*/index.ts` | Las 4 Edge Functions | Copia del código desplegado (versión 1) |
 
 No se copian secretos: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, etc. viven solo en Supabase → Edge Functions → Secrets.

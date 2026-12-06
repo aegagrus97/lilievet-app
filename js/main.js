@@ -12,6 +12,7 @@ import { Consultas } from './tutor/consultas.js';
 import { SolicitudesMvz } from './mvz/inicio.js';
 import { Agenda } from './mvz/agenda.js';
 import { Servicios } from './mvz/servicios.js';
+import { CartaMvz } from './mvz/carta.js';
 import { Panel, PuertaPanel, tituloPanel } from './admin/panel.js';
 
 // ───────── Tema: automático, claro u oscuro ─────────
@@ -94,7 +95,9 @@ function App() {
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', revisar); window.removeEventListener('focus', revisar); };
   }, [uid, vista]);
 
-  if (['terminos', 'privacidad', 'carta'].includes(seccion)) return html`<${PaginaDoc} doc=${seccion} />`;
+  if (['terminos', 'privacidad'].includes(seccion)) return html`<${PaginaDoc} doc=${seccion} />`;
+  // La Carta de Aceptación no es pública: sin sesión solo se explica dónde se lee
+  if (seccion === 'carta' && !sesion && sesion !== undefined) return html`<${PaginaDoc} doc="carta" />`;
   if (api.mode === 'sin_config') return html`<${SinConfig} />`;
   if (sesion === undefined) return html`<${Cargando} />`;
   if ((recuperando || seccion === 'nueva-contrasena') && sesion) return html`<${NuevaContrasena} onListo=${() => { setRecuperando(false); ir(''); }} />`;
@@ -107,6 +110,9 @@ function App() {
     <p><button type="button" class="linkish" onClick=${() => api.salir()}>Cerrar sesión</button></p></div>`;
   if (!perfil || !vista) return html`<${Cargando} texto="Preparando tu cuenta…" />`;
 
+  // Médico con la Carta de Aceptación vigente sin aceptar: no puede usar la app hasta aceptarla
+  if (vista === 'mvz' && perfil.mvz?.carta_pendiente) return html`<${CartaMvz} perfil=${perfil} onPerfil=${recargarPerfil} obligatoria=${true} />`;
+
   const cambiarVista = perfil.es_admin
     ? () => { const v = vista === 'admin' ? perfil.rol : 'admin'; setVista(v); setConteos({}); ir(NAV[v].grupos[0].items[0].id); }
     : null;
@@ -116,9 +122,13 @@ function App() {
   const titulo = vista === 'admin' ? tituloPanel(actual) : pendiente && actual === 'solicitudes' ? 'Tu alta' : TITULOS[actual];
   const etiquetas = pendiente ? { solicitudes: 'Tu alta' } : null;
 
+  // Cualquier médico puede releer o descargar la carta que aceptó
+  const vistaCarta = seccion === 'carta' && perfil.rol === 'mvz' && vista === 'mvz';
+
   return html`<${Layout} vista=${vista} ruta=${actual} perfil=${perfil} conteos=${vista === 'admin' ? conteos : { ...conteos, avisos: perfil.avisos_sin_leer }} etiquetas=${etiquetas}
-      titulo=${titulo} tema=${tema} onTema=${cambiarTema} onSalir=${() => api.salir()} onCambiarVista=${cambiarVista}>
-    <${Vista} vista=${vista} seccion=${actual} sub=${actual === seccion ? sub : undefined} perfil=${perfil} onPerfil=${recargarPerfil} setConteos=${setConteos} />
+      titulo=${vistaCarta ? 'Carta de Aceptación' : titulo} tema=${tema} onTema=${cambiarTema} onSalir=${() => api.salir()} onCambiarVista=${cambiarVista}>
+    ${vistaCarta ? html`<${CartaMvz} perfil=${perfil} onPerfil=${recargarPerfil} />`
+      : html`<${Vista} vista=${vista} seccion=${actual} sub=${actual === seccion ? sub : undefined} perfil=${perfil} onPerfil=${recargarPerfil} setConteos=${setConteos} />`}
   <//>`;
 }
 

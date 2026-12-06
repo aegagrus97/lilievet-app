@@ -7,7 +7,8 @@ const seguro = (u) => (/^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : null);
 export const DOCS = {
   terminos: { titulo: 'Términos y Condiciones', url: seguro(cfg.terminosUrl) },
   privacidad: { titulo: 'Aviso de Privacidad', url: seguro(cfg.privacidadUrl) },
-  carta: { titulo: 'Carta de Aceptación para Médicos Veterinarios', url: seguro(cfg.cartaUrl) },
+  // La carta no tiene enlace público: vive en la base y solo la ve un médico con sesión (#/carta)
+  carta: { titulo: 'Carta de Aceptación para Médicos Veterinarios', url: null },
 };
 
 export function EnlaceDoc({ doc }) {
@@ -23,7 +24,9 @@ export function PaginaDoc({ doc }) {
   return html`<div class="page page-narrow">
     <img src="img/lilievet-logo.svg" alt="LilieVET · Tu vet a domicilio" style=${{ width: 160 }} />
     <h1 class="titulo-1">${d.titulo}</h1>
-    <${DS.Notice} tone="info">Este documento se publica aquí antes de abrir el registro. Si necesitas una copia, escríbenos.<//>
+    ${doc === 'carta'
+      ? html`<${DS.Notice} tone="info">Este documento solo lo pueden leer los médicos veterinarios con cuenta en LilieVET. Crea tu cuenta como médico veterinario y te lo mostramos antes de continuar; si ya la tienes, entra y ábrelo desde Servicios.<//>`
+      : html`<${DS.Notice} tone="info">Este documento se publica aquí antes de abrir el registro. Si necesitas una copia, escríbenos.<//>`}
     <p><a href="#/entrar">Volver</a></p>
   </div>`;
 }

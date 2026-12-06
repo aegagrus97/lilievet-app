@@ -113,7 +113,7 @@ export function Entrar() {
 }
 
 export function Registro() {
-  const [d, setD] = useState({ rol: 'tutor', nombre: '', apellidos: '', correo: '', telefono: '', password: '', terminos: false, privacidad: false, carta: false });
+  const [d, setD] = useState({ rol: 'tutor', nombre: '', apellidos: '', correo: '', telefono: '', password: '', terminos: false, privacidad: false });
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [toque, setToque] = useState(false);
@@ -130,7 +130,6 @@ export function Registro() {
     password: d.password.length < 10 && 'Usa al menos 10 caracteres.',
     terminos: !d.terminos && 'Acepta los Términos y Condiciones para continuar.',
     privacidad: !d.privacidad && 'Acepta el Aviso de Privacidad para continuar.',
-    carta: mvz && !d.carta && 'Acepta la Carta de Aceptación para Médicos Veterinarios para continuar.',
   };
   const valido = !Object.values(errores).some(Boolean);
   const err = (k) => (toque ? errores[k] || undefined : undefined);
@@ -176,9 +175,7 @@ export function Registro() {
         <label class="check"><input type="checkbox" checked=${d.privacidad} onChange=${set('privacidad')} />
           <span>Leí y acepto el <${EnlaceDoc} doc="privacidad" />.</span></label>
         ${errCasilla('privacidad')}
-        ${mvz && html`<label class="check"><input type="checkbox" checked=${d.carta} onChange=${set('carta')} />
-          <span>Leí y acepto la <${EnlaceDoc} doc="carta" />. Declaro que ejerzo mi profesión de forma independiente, con mis propios medios, clientes y precios.</span></label>`}
-        ${mvz && errCasilla('carta')}
+        ${mvz && html`<p class="small muted">Al entrar por primera vez te mostramos la Carta de Aceptación para Médicos Veterinarios para que la leas y la aceptes antes de continuar.</p>`}
       </div>
       ${nodoCaptcha}
       ${error && html`<${DS.Notice} tone="error">${error}<//>`}

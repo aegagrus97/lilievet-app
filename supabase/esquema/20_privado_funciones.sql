@@ -26,9 +26,6 @@ begin
   if coalesce(d ->> 'acepta_terminos', '') <> 'true' or coalesce(d ->> 'acepta_privacidad', '') <> 'true' then
     raise exception 'Acepta los Términos y el Aviso de Privacidad para crear tu cuenta.';
   end if;
-  if v_rol = 'mvz' and coalesce(d ->> 'acepta_carta', '') <> 'true' then
-    raise exception 'Acepta la Carta del Médico Veterinario para crear tu cuenta.';
-  end if;
 
   insert into app.perfiles (id, rol, nombre, apellidos, correo, telefono)
   values (new.id, v_rol,
@@ -40,7 +37,6 @@ begin
     (new.id, 'terminos', privado.param('version_terminos') #>> '{}'),
     (new.id, 'privacidad', privado.param('version_privacidad') #>> '{}');
   if v_rol = 'mvz' then
-    insert into app.aceptaciones (cuenta_id, documento, version) values (new.id, 'carta_mvz', privado.param('version_carta') #>> '{}');
     insert into app.mvz (id) values (new.id);
   end if;
   return new;

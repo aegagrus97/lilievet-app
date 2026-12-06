@@ -149,6 +149,7 @@ function Medico({ m, recargar }) {
       <dt>Presentación</dt><dd>${m.presentacion || 'Sin presentación'}</dd>
       <dt>Cédula</dt><dd>${m.cedula || 'Sin capturar'}${m.cedula_verificada_at ? ` · verificada el ${fechaDia(diaISO(m.cedula_verificada_at))}` : ''}</dd>
       <dt>Identidad</dt><dd>${m.identidad_verificada_at ? `Confirmada en videollamada el ${fechaDia(diaISO(m.identidad_verificada_at))}` : 'Sin confirmar'}</dd>
+      <dt>Carta</dt><dd>${m.carta_aceptada_at ? `Aceptó la versión vigente el ${fechaHora(m.carta_aceptada_at)}` : 'No ha aceptado la versión vigente (no se puede aprobar hasta que la acepte)'}</dd>
       ${m.estado !== 'pendiente' && html`<dt>Inasistencias</dt><dd class="stack-sm"><b>${m.advertencias || 0} de 3</b> en los últimos 3 meses (no presentarse o cancelar con menos de 24 h)${m.suspendido_por_cancelaciones ? '. Al reactivar, vuelven a cero.' : ''}<${Inasistencias} m=${m} recargar=${recargar} /></dd>`}
       <dt>Zonas</dt><dd>${m.zonas.join(', ') || 'Sin zonas'}</dd>
       <dt>Agenda</dt><dd>${m.bloques} bloques a la semana${m.recibe_solicitudes ? '' : ' · en pausa'}</dd>
