@@ -1,13 +1,13 @@
 // LilieVET · service worker: guarda los archivos de la app para que abra rápido.
 // Solo guarda archivos de esta misma carpeta. Los datos (Supabase) nunca se guardan aquí.
-const VERSION = 'lv-cuota-37';
+const VERSION = 'lv-cuota-38';
 const ARCHIVOS = [
   './', 'index.html', 'config.js', 'manifest.webmanifest',
   'ds/tokens.css', 'ds/bundle.css', 'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/poppins-latin-600-normal.woff2', 'fonts/poppins-latin-700-normal.woff2', 'ds/bundle.js', 'css/app.css',
   'vendor/react.production.min.js', 'vendor/react-dom.production.min.js', 'vendor/htm.umd.js', 'vendor/supabase.js',
   'js/guardia.js', 'js/main.js', 'js/lib.js', 'js/api.js', 'js/demo.js', 'js/shell.js', 'js/auth.js', 'js/cuenta.js', 'js/legal.js', 'js/avisos.js',
   'js/tutor/inicio.js', 'js/tutor/solicitar.js', 'js/tutor/consultas.js',
-  'js/mvz/inicio.js', 'js/mvz/agenda.js', 'js/mvz/servicios.js', 'js/admin/panel.js',
+  'js/mvz/inicio.js', 'js/mvz/agenda.js', 'js/mvz/servicios.js', 'js/mvz/carta.js', 'js/admin/panel.js',
   'img/lilievet-logo.svg', 'img/lilievet-corazon.svg', 'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png',
 ];
 self.addEventListener('install', (e) => {
