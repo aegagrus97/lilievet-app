@@ -95,7 +95,7 @@ No necesita plantilla de autenticación (el tutor escribe primero) y las respues
 
 **Número (por decidir):** chip nuevo solo para la API, o el de soporte actual (55 4803 1238, que está en WhatsApp Business) con "coexistencia": Meta ya permite usar el mismo número en la app y en la API, pero casi siempre se conecta con un proveedor externo y la app debe abrirse al menos cada 13 días.
 
-**Código (5 dic 2026), escrito pero sin aplicar:**
+**Código (5 dic 2026), aplicado en la base; webhook publicado sin secretos:**
 - `supabase/esquema/92_whatsapp_verificacion.sql`: tabla `app.whatsapp_entrantes` (evita procesar dos veces un mensaje y frena más de 5 intentos por hora) y `srv_verificar_celular_wa`. Si no coincide, avisa a las administradoras; la respuesta al remitente es la misma exista o no la cuenta.
 - `supabase/functions/whatsapp-webhook`: valida la firma de Meta, solo actúa sobre mensajes que piden verificar y traen un correo, y contesta por WhatsApp. Se publica con `verify_jwt = false`.
 - Secretos: `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`.
