@@ -95,7 +95,12 @@ No necesita plantilla de autenticación (el tutor escribe primero) y las respues
 
 **Número (por decidir):** chip nuevo solo para la API, o el de soporte actual (55 4803 1238, que está en WhatsApp Business) con "coexistencia": Meta ya permite usar el mismo número en la app y en la API, pero casi siempre se conecta con un proveedor externo y la app debe abrirse al menos cada 13 días.
 
-**Código (5 dic 2026), aplicado en la base; webhook publicado sin secretos:**
+**Estado (6 dic 2026): funciona con el número de prueba de Meta (+1 555 630 9498).** App "LilieVET" en Meta for Developers (portafolio Katia Moctezuma), publicada, webhook verificado y suscrito a `messages`, cuenta de WhatsApp suscrita a la app (`POST 1173215855211643/subscribed_apps`). Probado: llega el mensaje, la base responde y WhatsApp contesta. Falta:
+1. **Token permanente:** el `WHATSAPP_TOKEN` actual es temporal (24 h). Crear un usuario del sistema en Meta Business (Configuración del negocio → Usuarios del sistema), darle la app y la cuenta de WhatsApp, generar token sin vencimiento con `whatsapp_business_messaging` y `whatsapp_business_management`, y reemplazar el secreto.
+2. **Número real:** chip nuevo (decidido el 5 dic; el 55 4803 1238 se queda para soporte humano). Registrarlo en Paso 2, cambiar `WHATSAPP_PHONE_ID` y agregar en `config.js` un número aparte para el botón "Enviar mensaje por WhatsApp" del Perfil.
+3. Cambiar el texto del Perfil para decir que se verifica al instante.
+
+**Código (5 dic 2026), aplicado en la base y publicado:**
 - `supabase/esquema/92_whatsapp_verificacion.sql`: tabla `app.whatsapp_entrantes` (evita procesar dos veces un mensaje y frena más de 5 intentos por hora) y `srv_verificar_celular_wa`. Si no coincide, avisa a las administradoras; la respuesta al remitente es la misma exista o no la cuenta.
 - `supabase/functions/whatsapp-webhook`: valida la firma de Meta, solo actúa sobre mensajes que piden verificar y traen un correo, y contesta por WhatsApp. Se publica con `verify_jwt = false`.
 - Secretos: `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`.
