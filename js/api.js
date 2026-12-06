@@ -139,6 +139,7 @@ function supabaseApi() {
     guardarNovedades: (acepta) => rpc('guardar_novedades', { p_acepta: !!acepta }),
     carta: () => rpc('carta_mvz'),
     aceptarCarta: (version) => rpc('aceptar_carta', { p_version: version }),
+    cerrarEnDomicilio: (id, motivo) => rpc('cerrar_en_domicilio', { p_solicitud: id, p_motivo: motivo }),
     registrarLlegada: (id, codigo) => rpc('registrar_llegada', { p_solicitud: id, p_codigo: codigo }),
     responderReporteMvz: (id, version) => rpc('responder_reporte_mvz', { p_reporte: id, p_version: version }),
     responderReporteTutor: (id, version) => rpc('responder_reporte_tutor', { p_reporte: id, p_version: version }),

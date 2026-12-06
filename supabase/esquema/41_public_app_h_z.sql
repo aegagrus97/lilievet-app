@@ -481,3 +481,27 @@ begin
   perform privado.auditar('version_tutor', 'reporte', r.id::text);
 end $function$
 ;
+
+-- Cláusula 7.3 de los Términos: el médico ya está en el domicilio (registró el código de visita) y no puede atender
+-- porque la mascota necesita hospital, la información era falsa o no puede trabajar con seguridad: la cuota no se reembolsa
+CREATE OR REPLACE FUNCTION public.cerrar_en_domicilio(p_solicitud uuid, p_motivo text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare y app.perfiles := privado.yo('mvz'); s app.solicitudes;
+begin
+  if p_motivo is null or p_motivo not in ('La mascota necesita atención en hospital', 'La información de la solicitud no es correcta', 'No puedo atender con seguridad') then
+    perform privado.error('Elige un motivo de la lista.');
+  end if;
+  select * into s from app.solicitudes where id = p_solicitud and mvz_id = y.id for update;
+  if not found or s.estado not in ('confirmada', 'realizada') then perform privado.error('Esta consulta ya está cerrada.'); end if;
+  if s.llegada_at is null then perform privado.error('Primero registra tu llegada con el código de visita del tutor.'); end if;
+  if now() > s.termina_at + interval '6 hours' then perform privado.error('Ya pasó el plazo para hacerlo desde la app. Envía un reporte.'); end if;
+  update app.solicitudes set estado = 'tutor_ausente', cerrada_at = now(), motivo_cierre = p_motivo, reagenda_propuesta_at = null where id = s.id;
+  perform privado.avisar(s.tutor_id, 'cierre', 'No fue posible atender a tu mascota',
+    'El médico veterinario llegó a tu domicilio y no pudo atender. Motivo: ' || p_motivo || '. Según la cláusula 7.3 de los Términos, la cuota de servicio no se reembolsa. Si no estás de acuerdo, envía un reporte desde la consulta.', s.id);
+  perform privado.auditar('cerrar_en_domicilio', 'solicitud', s.id::text, jsonb_build_object('motivo', p_motivo));
+end $function$
+;

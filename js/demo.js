@@ -142,6 +142,7 @@ export function demoApi(quien) {
       contenido: '<p class="carta-meta">Texto de muestra.</p><h2>Datos del Médico Veterinario</h2><div class="table-wrap"><table><tbody><tr><th scope="row">Nombre completo</th><td data-campo="nombre"></td></tr><tr><th scope="row">Cédula profesional</th><td data-campo="cedula"></td></tr><tr><th scope="row">Correo electrónico y teléfono</th><td data-campo="contacto"></td></tr></tbody></table></div><h2>1. Objeto</h2><p>En la app real aquí aparece el texto completo de la Carta de Aceptación, que solo ven los médicos con sesión.</p>' }),
     guardarNovedades: async (v) => { perfil.novedades = !!v; },
     aceptarCarta: async () => { if (perfil.mvz) perfil.mvz.carta_pendiente = false; },
+    cerrarEnDomicilio: async (id, motivo) => { Object.assign(solsM.find((x) => x.id === id), { estado: 'tutor_ausente', motivo_cierre: motivo }); },
     registrarLlegada: async (id, codigo) => { if (codigo !== '4827') return { ok: false }; Object.assign(solsM.find((x) => x.id === id), { llegada_at: en(0), puede_registrar_llegada: false }); return { ok: true }; },
     responderReporteTutor: async (id, version) => { sols.forEach((x) => (x.reportes_mvz || []).forEach((r) => { if (r.id === id) Object.assign(r, { version, version_at: en(0) }); })); },
     responderReporteMvz: async (id, version) => { solsM.forEach((x) => (x.reportes_tutor || []).forEach((r) => { if (r.id === id) Object.assign(r, { version_medico: version, version_medico_at: en(0) }); })); },

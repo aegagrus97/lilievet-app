@@ -1,5 +1,5 @@
 // Solicitudes del médico veterinario: aceptar o rechazar, consultas confirmadas con contacto, cancelar y reagendar.
-import { html, Contacto, DS, Icon, useState, useEffect, SERVICIO, ESPECIE, HORAS, bloqueTxt, ventana, falta, telBonito, money, hoyISO, fechaHora, mascotaTxt, MOTIVOS_MVZ, SIN_ADVERTENCIA } from '../lib.js';
+import { html, Contacto, DS, Icon, useState, useEffect, SERVICIO, ESPECIE, HORAS, bloqueTxt, ventana, falta, telBonito, money, hoyISO, fechaHora, mascotaTxt, MOTIVOS_MVZ, MOTIVOS_DOMICILIO, SIN_ADVERTENCIA } from '../lib.js';
 import { api } from '../api.js';
 import { PageHead, useDatos, ir, useToast, ErrorCarga, Cargando } from '../shell.js';
 import { Caja, useAccion, FormReporte, ElegirMotivo } from '../cuenta.js';
@@ -195,6 +195,9 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
   const cuentaComoInasistencia = s.estado === 'confirmada' && new Date(s.inicia_at).getTime() - Date.now() < 24 * H;
   const puedeCambiar = ['por_pagar', 'confirmada'].includes(s.estado) && s.reagendas < 1 && !s.reagenda_propuesta_at && !empezo && !s.llegada_at;
   const cancelar = async () => { if (await correr(() => api.cancelarComoMvz(s.id, motivo))) { toast('Consulta cancelada. Avisamos al tutor.'); recargar(); onPerfil && onPerfil().catch(() => {}); } };
+  // Cláusula 7.3: ya registró su llegada y no puede atender por causa del tutor o de la mascota: no se reembolsa
+  const puedeCerrarAqui = ['confirmada', 'realizada'].includes(s.estado) && s.llegada_at && Date.now() <= new Date(s.termina_at).getTime() + 6 * H;
+  const cerrarAqui = async () => { if (await correr(() => api.cerrarEnDomicilio(s.id, motivo))) { toast('Consulta cerrada. Avisamos al tutor.'); recargar(); } };
   const responder = async (acepta) => { if (await correr(() => api.responderReagenda(s.id, acepta))) { toast(acepta ? 'Nuevo horario confirmado. Avisamos al tutor.' : 'Se conserva el horario actual. Avisamos al tutor.'); recargar(); } };
   const badge = { por_pagar: ['pendiente', 'Esperando pago del tutor'], confirmada: ['verificado', 'Confirmada'], realizada: ['completado', 'Realizada'] }[s.estado] || ['neutral', 'Cerrada'];
   return html`<article class="box stack">
@@ -239,9 +242,17 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
       <div class="row"><${DS.Button} size="sm" disabled=${st.ocupado || motivo.trim().length < 5} onClick=${cancelar}>Sí, cancelar<//><${DS.Button} size="sm" variant="secondary" onClick=${() => setModo(null)}>No<//></div>
     </div>`}
     ${modo === 'reporte' && html`<div class="sub-box"><${FormReporte} solicitudId=${s.id} tipos=${['tutor_ausente', 'otro']} onListo=${recargar} /></div>`}
+    ${modo === 'no_atendi' && html`<div class="sub-box stack-sm">
+      <p class="small"><b>¿Por qué no fue posible atender?</b></p>
+      <div class="row">${MOTIVOS_DOMICILIO.map((m) => html`<${DS.Chip} key=${m} checked=${motivo === m} onChange=${() => setMotivo(m)}>${m}<//>`)}</div>
+      <p class="small muted">Según la cláusula 7.3 de los Términos, en estos casos la cuota del tutor no se reembolsa y no cuenta como inasistencia. El tutor verá el motivo y puede enviar un reporte si no está de acuerdo. Si es por otra razón, usa “Reportar un problema”.</p>
+      ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
+      <div class="row"><${DS.Button} size="sm" disabled=${st.ocupado || !MOTIVOS_DOMICILIO.includes(motivo)} onClick=${cerrarAqui}>Cerrar sin atender<//><${DS.Button} size="sm" variant="secondary" onClick=${() => setModo(null)}>Volver<//></div>
+    </div>`}
     ${!modo && ['por_pagar', 'confirmada', 'realizada'].includes(s.estado) && html`<div class="row">
       ${puedeCambiar && html`<${DS.Button} size="sm" variant="secondary" onClick=${() => setModo('reagendar')}>Proponer otro horario<//>`}
       ${s.estado !== 'realizada' && !s.llegada_at && !empezo && html`<${DS.Button} size="sm" variant="ghost" onClick=${() => { setMotivo(''); setModo('cancelar'); }}>Cancelar consulta<//>`}
+      ${puedeCerrarAqui && html`<${DS.Button} size="sm" variant="secondary" onClick=${() => { setMotivo(''); setModo('no_atendi'); }}>No fue posible atender<//>`}
       ${empezo && s.estado !== 'por_pagar' && html`<${DS.Button} size="sm" variant="ghost" onClick=${() => setModo('reporte')}>Reportar un problema<//>`}
     </div>`}
   </article>`;

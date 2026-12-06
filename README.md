@@ -160,7 +160,13 @@ Para que un tutor no pueda decir que el médico no fue y pedir la cuota de vuelt
 ## Regla: reclamos de tutores y cuota no reembolsable una vez atendido (3 dic 2026)
 
 - **Reclamos.** El Panel cuenta, por tutor, sus reportes de "El médico no se presentó" o de reembolso, y cuántos se reembolsaron. En Tutores aparece la columna "Reclamos" (en rojo con 2 o más) y en cada reporte de un tutor con 2 o más, un aviso para revisarlo con más cuidado.
-- **Cuota.** Al pagar, el tutor ve cuándo se reembolsa la cuota (más de 24 h antes: sí; menos: no; si el médico cancela o no se presenta: sí; **una vez que el médico lo atiende: no**). La misma frase aparece en el resumen antes de enviar la solicitud. Falta que los Términos y Condiciones de lilievet.com/terminos lo digan igual (se publican fuera de este repositorio).
+- **Cuota.** Al pagar, el tutor ve cuándo se reembolsa la cuota (más de 24 h antes: sí; menos: no; si el médico cancela o no se presenta: sí; **una vez que el médico lo atiende: no**). La misma frase aparece en el resumen antes de enviar la solicitud. Coincide con la cláusula 7 de los Términos (versión 1, 29 nov 2026).
+
+## Regla: el médico ya está en el domicilio y no puede atender (5 dic 2026)
+
+Cláusula 7.3 de los Términos. Si el médico ya registró su llegada con el código de visita, en la consulta aparece "No fue posible atender" con tres motivos: "La mascota necesita atención en hospital", "La información de la solicitud no es correcta" y "No puedo atender con seguridad" (`MOTIVOS_DOMICILIO` en `js/lib.js` y `public.cerrar_en_domicilio`). La consulta se cierra como `tutor_ausente`: la cuota **no** se reembolsa y no cuenta como inasistencia. El tutor recibe un aviso con el motivo y puede enviar un reporte si no está de acuerdo. Sin código de visita registrado no se puede usar; para otros motivos el médico usa "Reportar un problema".
+
+**Pendiente en los Términos (versión siguiente):** mencionar el código de visita como prueba de que la visita ocurrió (cláusulas 7.2 y 7.3).
 
 ## Ver el diseño sin conectar nada
 
