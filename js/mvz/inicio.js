@@ -205,7 +205,8 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
       <${DS.Badge} tone=${badge[0]}>${badge[1]}<//>
     </div>
     ${s.motivo && html`<p class="small"><b>Lo que cuenta el tutor:</b> ${s.motivo}</p>`}
-    ${s.estado === 'por_pagar' && html`<p class="small muted">Cuando el tutor pague la cuota de servicio, la consulta queda confirmada y aquí aparecen sus datos. Si no paga a tiempo, el horario se libera solo.</p>`}
+    ${s.estado === 'por_pagar' && html`<p class="small muted">Cuando el tutor pague la cuota de servicio, la consulta queda confirmada. Sus datos (nombre, celular y domicilio) aparecen aquí 24 horas antes de la consulta, o al confirmarse si falta menos. Si no paga a tiempo, el horario se libera solo.</p>`}
+    ${s.estado === 'confirmada' && !c && html`<p class="small muted">Consulta confirmada. Los datos del tutor aparecen aquí el ${fechaHora(new Date(new Date(s.inicia_at).getTime() - 24 * H))}, 24 horas antes de la consulta.</p>`}
     ${c && html`<dl class="datos sub-box">
       <dt>Tutor</dt><dd>${c.nombre}</dd>
       <dt>Celular</dt><dd><${Contacto} tel=${c.telefono} /></dd>

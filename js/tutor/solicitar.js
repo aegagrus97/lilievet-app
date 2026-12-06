@@ -3,7 +3,7 @@ import { html, DS, Icon, useState, useEffect, SERVICIO, SERVICIO_DESC, ESPECIE, 
 import { api } from '../api.js';
 import { PageHead, ir, useToast } from '../shell.js';
 import { useAccion } from '../cuenta.js';
-import { AvisoUrgencias } from '../legal.js';
+import { AvisoUrgencias, SIGNOS_ALARMA } from '../legal.js';
 
 const PASOS = ['Servicio', 'Domicilio', 'Horario', 'Médico veterinario', 'Confirmar'];
 const ORDEN = ['Primera opción', 'Segunda opción', 'Tercera opción'];
@@ -76,6 +76,7 @@ export function Solicitar({ perfil }) {
   // La alcaldía siempre sale del código postal (también en borradores y en "Buscar de nuevo")
   const [d, setD] = useState(() => ({ ...inicial[0], alcaldia: zonaDeCP(inicial[0].cp, inicial[0].alcaldia, P) }));
   const [recuperado, setRecuperado] = useState(inicial[2]);
+  const [conSignos, setConSignos] = useState(false); // Términos 5.1 bis: con signos de alarma no se envía
   // Se guarda el borrador conforme avanza (y el paso donde va)
   useEffect(() => { guardarBorrador(perfil.id, d, paso); }, [d, paso]);
   const empezarDeNuevo = () => { borrarBorrador(perfil.id); setD(VACIA); setPaso(1); setRecuperado(false); setBloques(null); setMedicos(null); setDia(null); };
@@ -271,16 +272,19 @@ export function Solicitar({ perfil }) {
       <div class="stack-sm">
         <label class="check"><input type="checkbox" checked=${d.confirma_domicilio} onChange=${set('confirma_domicilio')} />
           <span>Confirmo que <b>mi domicilio es correcto</b>: ${d.calle_numero}, ${d.colonia}, ${d.alcaldia}, C.P. ${d.cp}. Si no corresponde, el médico veterinario puede cancelar la consulta.</span></label>
-        <label class="check"><input type="checkbox" checked=${d.no_es_urgencia} onChange=${set('no_es_urgencia')} />
-          <span>Confirmo que <b>no es una urgencia</b>. Entiendo que LilieVET no es un servicio de urgencias.</span></label>
+        <label class="check"><input type="checkbox" checked=${d.no_es_urgencia} disabled=${conSignos} onChange=${set('no_es_urgencia')} />
+          <span>Confirmo que <b>mi mascota no presenta ninguno de estos signos de alarma</b>: ${SIGNOS_ALARMA}. Entiendo que LilieVET no es un servicio de urgencias.</span></label>
+        ${!conSignos ? html`<div><button type="button" class="linkish" onClick=${() => { setConSignos(true); setD({ ...d, no_es_urgencia: false }); }}>Mi mascota sí presenta alguno de estos signos</button></div>`
+          : html`<${DS.Notice} tone="error" title="No podemos enviar tu solicitud.">Con esos signos tu mascota necesita atención de urgencia. Llévala de inmediato a un hospital veterinario; la atención a domicilio no es adecuada para una emergencia.
+              <div style=${{ marginTop: 8 }}><button type="button" class="linkish" onClick=${() => setConSignos(false)}>Me equivoqué, no presenta ninguno</button></div><//>`}
         <label class="check"><input type="checkbox" checked=${d.acepta_transferencia} onChange=${set('acepta_transferencia')} />
-          <span>Acepto que LilieVET comparta mi nombre, celular y domicilio con el médico veterinario que acepte, <b>una vez que la consulta quede confirmada</b>, para que pueda atenderme.</span></label>
+          <span>Acepto que compartan mis datos y los de mi Mascota con ${elegidos.map((m) => m.nombre).join(', ') || 'los médicos veterinarios que elegí'} para esta Consulta: los de mi Mascota y el motivo al enviar la solicitud, y mi nombre, celular y domicilio con el que acepte, <b>24 horas antes de la consulta</b> (o al confirmarse, si falta menos).</span></label>
       </div>
       ${elegidos[0] && html`<p class="small muted">${elegidos.length === 1 ? leyenda(elegidos[0]) + '.' : 'El servicio lo presta el médico veterinario independiente que acepte tu solicitud; verás su nombre y cédula al confirmarse.'}</p>`}
       ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
       <div class="row"><${DS.Button} variant="secondary" onClick=${() => setPaso(4)}>Atrás<//>
-        <${DS.Button} disabled=${st.ocupado || !d.confirma_domicilio || !d.no_es_urgencia || !d.acepta_transferencia} onClick=${enviar}>${st.ocupado ? 'Enviando…' : 'Enviar solicitud'}<//></div>
-      <${Falta} que=${[!d.confirma_domicilio && 'confirmar que tu domicilio es correcto', !d.no_es_urgencia && 'confirmar que no es una urgencia', !d.acepta_transferencia && 'aceptar que compartamos tus datos con el médico que confirme'].filter(Boolean)} />
+        <${DS.Button} disabled=${st.ocupado || conSignos || !d.confirma_domicilio || !d.no_es_urgencia || !d.acepta_transferencia} onClick=${enviar}>${st.ocupado ? 'Enviando…' : 'Enviar solicitud'}<//></div>
+      <${Falta} que=${[!d.confirma_domicilio && 'confirmar que tu domicilio es correcto', !conSignos && !d.no_es_urgencia && 'confirmar que tu mascota no presenta signos de alarma', !d.acepta_transferencia && 'aceptar que compartamos tus datos con el médico que confirme'].filter(Boolean)} />
     </section>`}
   </div>`;
 }

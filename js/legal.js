@@ -31,8 +31,11 @@ export function PaginaDoc({ doc }) {
   </div>`;
 }
 
+// Signos de alarma de la cláusula 9.1 de los Términos
+export const SIGNOS_ALARMA = 'dificultad para respirar, convulsiones, hemorragias, traumatismos (golpes fuertes), intoxicaciones, imposibilidad para orinar, abdomen distendido o colapso';
+
 export function AvisoUrgencias() {
-  return html`<${DS.Notice} title="No es un servicio de urgencias.">Si tu mascota tiene dificultad para respirar, convulsiones, sangrado abundante, no puede orinar, se envenenó o sufrió un golpe fuerte, llévala de inmediato a un hospital veterinario.<//>`;
+  return html`<${DS.Notice} title="No es un servicio de urgencias.">Si tu mascota tiene ${SIGNOS_ALARMA} u otro signo grave, llévala de inmediato a un hospital veterinario.<//>`;
 }
 
 export function Soporte() {

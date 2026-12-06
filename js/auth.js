@@ -170,10 +170,12 @@ export function Registro() {
       ${mvz && html`<${DS.Notice} tone="info">Después de crear tu cuenta escribes tu número de cédula. Confirmamos tu identidad en una videollamada y revisamos tu cédula antes de que recibas solicitudes. No guardamos copia de tu identificación.<//>`}
       <div class="stack-sm">
         <label class="check"><input type="checkbox" checked=${d.terminos} onChange=${set('terminos')} />
-          <span>Leí y acepto los <${EnlaceDoc} doc="terminos" />.</span></label>
+          <span>Declaro que soy mayor de edad y acepto los <${EnlaceDoc} doc="terminos" />.</span></label>
         ${errCasilla('terminos')}
         <label class="check"><input type="checkbox" checked=${d.privacidad} onChange=${set('privacidad')} />
-          <span>Leí y acepto el <${EnlaceDoc} doc="privacidad" />.</span></label>
+          <span>${mvz
+            ? html`Leí el <${EnlaceDoc} doc="privacidad" /> y consiento el tratamiento de mis datos personales y la publicación de mi perfil profesional.`
+            : html`Leí el <${EnlaceDoc} doc="privacidad" /> y consiento el tratamiento de mis datos personales, incluidos los datos de mis pagos, para las finalidades necesarias.`}</span></label>
         ${errCasilla('privacidad')}
         ${mvz && html`<p class="small muted">Al entrar por primera vez te mostramos la Carta de Aceptación para Médicos Veterinarios para que la leas y la aceptes antes de continuar.</p>`}
       </div>

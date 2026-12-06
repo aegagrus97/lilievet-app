@@ -95,7 +95,7 @@ export function InicioTutor({ perfil }) {
           <ol class="guia" style=${{ color: 'var(--ink)' }}>
             <li>Eliges servicio, horario y de uno a tres médicos veterinarios de tu zona.</li>
             <li>El médico acepta o rechaza. Si no responde en una hora, pasa a tu siguiente opción.</li>
-            <li>Cuando uno acepta, pagas la cuota de servicio de ${money(cuota)} y recibes sus datos de contacto.</li>
+            <li>Cuando uno acepta, pagas la cuota de servicio de ${money(cuota)} y tu consulta queda confirmada. Su celular lo ves 24 horas antes de la consulta.</li>
             <li>La consulta, vacunas y productos los pagas directo al médico veterinario.</li>
           </ol>
           <p class="small muted" style=${{ marginTop: 12 }}>Si nadie acepta, no se cobra. Si cancelas con más de ${perfil.parametros.horas_cancelacion} horas, te reembolsamos la cuota completa.</p>

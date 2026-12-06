@@ -136,6 +136,7 @@ function Tarjeta({ s, P, abierta, recargar, autoPagar }) {
       <p><b>${leyenda(m)}.</b></p>
       <div><${DS.Badge} tone="verificado">Cédula verificada el ${fechaDia(diaISO(m.cedula_verificada_at))}<//></div>
       ${m.telefono && html`<p>Celular: <${Contacto} tel=${m.telefono} /></p>`}
+      ${!m.telefono && s.estado === 'confirmada' && html`<p class="small muted">Su celular aparece aquí el ${fechaHora(new Date(new Date(s.inicia_at).getTime() - 24 * H))}, 24 horas antes de tu consulta.</p>`}
       ${m.medios_pago?.length > 0 && html`<p class="small muted">Acepta: ${m.medios_pago.map((x) => MEDIO_PAGO[x]).join(', ').toLowerCase()}.</p>`}
     </div>`}
 
