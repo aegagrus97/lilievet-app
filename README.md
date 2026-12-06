@@ -91,7 +91,16 @@ Hacer antes que el código por WhatsApp de arriba: es menos trámite. Pasar el n
 - Si el número coincide con el de esa cuenta: la marca verificada (dispara el aviso "Tu celular quedó verificado") y contesta automáticamente.
 - Si no coincide: contesta que el número no es el registrado y queda pendiente en el Panel para revisión manual.
 
-No necesita plantilla de autenticación (el tutor escribe primero) y las respuestas dentro de las 24 horas no se cobran. Ojo: si se usa el número de soporte actual, deja de funcionar en la app normal de WhatsApp.
+No necesita plantilla de autenticación (el tutor escribe primero) y las respuestas dentro de las 24 horas no se cobran.
+
+**Número (por decidir):** chip nuevo solo para la API, o el de soporte actual (55 4803 1238, que está en WhatsApp Business) con "coexistencia": Meta ya permite usar el mismo número en la app y en la API, pero casi siempre se conecta con un proveedor externo y la app debe abrirse al menos cada 13 días.
+
+**Código (5 dic 2026), escrito pero sin aplicar:**
+- `supabase/esquema/92_whatsapp_verificacion.sql`: tabla `app.whatsapp_entrantes` (evita procesar dos veces un mensaje y frena más de 5 intentos por hora) y `srv_verificar_celular_wa`. Si no coincide, avisa a las administradoras; la respuesta al remitente es la misma exista o no la cuenta.
+- `supabase/functions/whatsapp-webhook`: valida la firma de Meta, solo actúa sobre mensajes que piden verificar y traen un correo, y contesta por WhatsApp. Se publica con `verify_jwt = false`.
+- Secretos: `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`.
+- En Meta: webhook `https://wqxirebttvrodhqddsag.supabase.co/functions/v1/whatsapp-webhook`, suscrito al campo `messages`.
+- Cuando funcione: cambiar el texto del Perfil ("Cuando lo confirmemos…") para decir que se verifica al instante.
 
 ### Pendiente: agente de IA para soporte por WhatsApp (20 nov 2026)
 
