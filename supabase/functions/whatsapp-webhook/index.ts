@@ -73,13 +73,15 @@ export function correoDeVerificacion(texto: string): string | null {
 async function contestar(phoneId: string, para: string, idMensaje: string, texto: string) {
   if (!WA_TOKEN || !phoneId) return;
   try {
-    await fetch(`${GRAPH}/${encodeURIComponent(phoneId)}/messages`, {
+    const r = await fetch(`${GRAPH}/${encodeURIComponent(phoneId)}/messages`, {
       method: "POST",
       headers: { "Authorization": `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
       // Respuesta dentro de la ventana de 24 horas que abrió el tutor: mensaje de texto libre, sin plantilla
       body: JSON.stringify({ messaging_product: "whatsapp", to: para, type: "text", context: { message_id: idMensaje }, text: { body: texto } }),
     });
-  } catch { /* si no se pudo contestar, la cuenta ya quedó verificada igual */ }
+    // Sin datos personales en el registro: solo el código de error de Meta
+    if (!r.ok) { const e = await r.json().catch(() => ({})); console.error("whatsapp-webhook: respuesta rechazada", r.status, e?.error?.code ?? "", e?.error?.error_subcode ?? ""); }
+  } catch (e) { console.error("whatsapp-webhook: no se pudo contestar", String(e).slice(0, 200)); }
 }
 
 const txt = (estado: number, c = "") => new Response(c, { status: estado, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
@@ -117,7 +119,10 @@ Deno.serve(async (req) => {
         });
         if (error) continue;
         const respuesta = RESPUESTAS[String(data)];
-        if (respuesta) await contestar(phoneId, String(m.from), String(m.id), respuesta);
+        // Celulares de México llegan como 521 + 10 dígitos; Meta solo acepta contestar a 52 + 10 dígitos
+        const tel = diezDigitos(m.from);
+        const para = /^[0-9]{10}$/.test(tel) ? `52${tel}` : String(m.from);
+        if (respuesta) await contestar(phoneId, para, String(m.id), respuesta);
       }
     }
   }
