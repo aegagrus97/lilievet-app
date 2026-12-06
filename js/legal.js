@@ -7,7 +7,7 @@ const seguro = (u) => (/^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : null);
 export const DOCS = {
   terminos: { titulo: 'Términos y Condiciones', url: seguro(cfg.terminosUrl) },
   privacidad: { titulo: 'Aviso de Privacidad', url: seguro(cfg.privacidadUrl) },
-  carta: { titulo: 'Carta del Médico Veterinario', url: seguro(cfg.cartaUrl) },
+  carta: { titulo: 'Carta de Aceptación para Médicos Veterinarios', url: seguro(cfg.cartaUrl) },
 };
 
 export function EnlaceDoc({ doc }) {

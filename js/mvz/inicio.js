@@ -191,6 +191,8 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
   const [st, correr] = useAccion();
   const c = s.contacto;
   const empezo = Date.now() >= new Date(s.inicia_at).getTime();
+  // Carta 12.2 (e): solo cuenta como inasistencia cancelar una consulta confirmada con menos de 24 h
+  const cuentaComoInasistencia = s.estado === 'confirmada' && new Date(s.inicia_at).getTime() - Date.now() < 24 * H;
   const puedeCambiar = ['por_pagar', 'confirmada'].includes(s.estado) && s.reagendas < 1 && !s.reagenda_propuesta_at && !empezo && !s.llegada_at;
   const cancelar = async () => { if (await correr(() => api.cancelarComoMvz(s.id, motivo))) { toast('Consulta cancelada. Avisamos al tutor.'); recargar(); onPerfil && onPerfil().catch(() => {}); } };
   const responder = async (acepta) => { if (await correr(() => api.responderReagenda(s.id, acepta))) { toast(acepta ? 'Nuevo horario confirmado. Avisamos al tutor.' : 'Se conserva el horario actual. Avisamos al tutor.'); recargar(); } };
@@ -230,9 +232,9 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
         : 'Al tutor se le reembolsa la cuota de servicio completa.'}${puedeCambiar ? ' Si puedes atender otro día, mejor propón otro horario.' : ''}</p>
       <${ElegirMotivo} opciones=${s.estado === 'confirmada' ? MOTIVOS_MVZ : MOTIVOS_MVZ.slice(1)} onCambio=${setMotivo} />
       <p class="small muted">El tutor verá el motivo.</p>
-      ${motivo && !SIN_ADVERTENCIA.includes(motivo) && html`<${DS.Notice} tone="error">${advertencias + 1 >= 3
-        ? html`<b>Con esta cancelación tu cuenta se suspende.</b> Sería tu tercera advertencia en 90 días.`
-        : html`Esta cancelación cuenta como <b>advertencia ${advertencias + 1} de 3</b> (últimos 90 días). A la tercera tu cuenta se suspende.`}<//>`}
+      ${motivo && cuentaComoInasistencia && !SIN_ADVERTENCIA.includes(motivo) && html`<${DS.Notice} tone="error">${advertencias + 1 >= 3
+        ? html`<b>Con esta cancelación tu cuenta se suspende.</b> Faltan menos de 24 horas, así que sería tu tercera inasistencia en 3 meses.`
+        : html`Faltan menos de 24 horas, así que esta cancelación cuenta como <b>inasistencia ${advertencias + 1} de 3</b> (últimos 3 meses). A la tercera tu cuenta se suspende.`}<//>`}
       <div class="row"><${DS.Button} size="sm" disabled=${st.ocupado || motivo.trim().length < 5} onClick=${cancelar}>Sí, cancelar<//><${DS.Button} size="sm" variant="secondary" onClick=${() => setModo(null)}>No<//></div>
     </div>`}
     ${modo === 'reporte' && html`<div class="sub-box"><${FormReporte} solicitudId=${s.id} tipos=${['tutor_ausente', 'otro']} onListo=${recargar} /></div>`}
@@ -270,9 +272,9 @@ export function SolicitudesMvz({ perfil, onPerfil, onConteos }) {
   return html`<div class="page page-narrow">
     <${PageHead} titulo="Solicitudes" sub="Tienes una hora para aceptar o rechazar cada solicitud." />
     ${suspendido && html`<${DS.Notice} tone="error" title="Tu cuenta está suspendida.">${m.suspendido_por_cancelaciones
-      ? 'Llegaste a 3 cancelaciones en 90 días. Ya no recibes solicitudes nuevas; tus consultas confirmadas siguen en pie. Escríbenos para revisar tu cuenta.'
+      ? 'Llegaste a 3 inasistencias en 3 meses (cláusula 12.2 de la Carta de Aceptación). Ya no recibes solicitudes nuevas; tus consultas confirmadas siguen en pie. Puedes pedir que revisemos la suspensión dentro de 5 días hábiles escribiendo a hola@lilievet.com.'
       : 'Por ahora no recibes solicitudes nuevas; tus consultas confirmadas siguen en pie. Escríbenos para revisar tu cuenta.'}<//>`}
-    ${!suspendido && m.advertencias > 0 && html`<${DS.Notice} tone="error">Llevas <b>${m.advertencias} de 3 advertencias</b> por cancelación en los últimos 90 días. A la tercera tu cuenta se suspende. Si no puedes atender, mejor propón otro horario.<//>`}
+    ${!suspendido && m.advertencias > 0 && html`<${DS.Notice} tone="error">Llevas <b>${m.advertencias} de 3 inasistencias</b> en los últimos 3 meses (no presentarte o cancelar con menos de 24 horas). A la tercera tu cuenta se suspende. Si no puedes atender, mejor propón otro horario con tiempo.<//>`}
     ${!suspendido && !m.recibe_solicitudes && html`<${DS.Notice}>Pausaste tu cuenta: no estás recibiendo solicitudes. <a href="#/servicios">Reactivar</a><//>`}
     ${!suspendido && falta.length > 0 && html`<${DS.Notice}>No apareces ante los tutores porque falta: ${falta.map((x) => x[0].toLowerCase()).join(', ')}.<//>`}
     <h2 class="section-title">Por responder</h2>

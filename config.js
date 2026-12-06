@@ -14,7 +14,7 @@ window.LV_CONFIG = {
   // Enlaces a tus documentos publicados (déjalos vacíos mientras no existan)
   terminosUrl: 'https://lilievet.com/terminos',
   privacidadUrl: 'https://lilievet.com/privacidad',
-  cartaUrl: '',
+  cartaUrl: 'https://lilievet.com/carta-medicos',
   // CAPTCHA de Cloudflare Turnstile (llave pública "Site Key"). La "Secret Key" va SOLO en
   // Supabase → Authentication → Attack Protection. Déjala vacía para quitar la verificación.
   turnstileSiteKey: '0x4AAAAAAGfJmwSbIF8snZyq',

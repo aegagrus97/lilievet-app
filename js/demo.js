@@ -70,6 +70,10 @@ export function demoApi(quien) {
     ...MEDICOS.map((m, i) => ({ id: m.id, nombre: m.nombre.split(' ')[0], apellidos: m.nombre.split(' ').slice(1).join(' '), correo: `medico${i + 1}@ejemplo.mx`, telefono: '55' + String(23456789 + i), estado: 'aprobado', cedula: m.cedula,
       cedula_verificada_at: m.cedula_verificada_at, identidad_verificada_at: m.cedula_verificada_at, medios_pago: m.medios_pago, zonas: ['Coyoacán'], bloques: 12, precio_consulta: m.precio, comparte_telefono: true, recibe_solicitudes: true, created_at: en(-24 * 40) })),
   ];
+  // Ejemplo de inasistencias para ver la sección en el Panel (demo)
+  Object.assign(adminMedicos[1], { advertencias: 1, inasistencias: [
+    { solicitud_id: 'sx1', tipo: 'cancelo_tarde', inicia_at: en(-24 * 12), cerrada_at: en(-24 * 12 - 5), motivo: 'Tuve un imprevisto', anulada: false, antes_de_reactivar: false },
+    { solicitud_id: 'sx2', tipo: 'no_se_presento', inicia_at: en(-24 * 30), cerrada_at: en(-24 * 29), motivo: 'Reporte de inasistencia procedente', anulada: true, anulada_motivo: 'Choque de camino a la consulta', antes_de_reactivar: false }] });
   const reportes = [{ id: 'r1', tipo: 'inasistencia_mvz', detalle: 'Esperé dos horas y el médico no llegó ni contestó el teléfono.', estado: 'abierto', created_at: en(-5), solicitud_id: 's9', autor: 'Tomás Rivas', autor_rol: 'tutor', autor_telefono: '5500000002', autor_correo: 'tomas@ejemplo.mx', solicitud_estado: 'realizada', inicia_at: bloque(-1, 10), servicio: 'consulta', medico: MEDICOS[2].nombre, medico_telefono: '5523456791', pago: 'aprobado', autor_reclamos: 3, autor_reembolsados: 1, llegada_at: null, version_medico: 'Llegué a las 10:20, toqué el timbre varias veces y llamé al tutor dos veces sin respuesta.', version_medico_at: en(-3) }];
   let sesion = { user: { id: perfil.id } };
   const oyentes = new Set();
@@ -149,6 +153,7 @@ export function demoApi(quien) {
       eliminarDatos: async () => {},
       solicitudes: () => espera(solicitudesTutor().map((s) => ({ ...s, tutor: 'Tania Herrera Luna', tutor_telefono: '5512345678', medico: s.medico?.nombre || null }))),
       cerrarSolicitud: async () => {},
+      anularInasistencia: async (id, motivo) => { adminMedicos.forEach((m) => (m.inasistencias || []).forEach((x) => { if (x.solicitud_id === id) { x.anulada = true; x.anulada_motivo = motivo; m.advertencias = Math.max(0, (m.advertencias || 0) - 1); } })); },
       reportes: () => espera(reportes),
       resolverReporte: async (id, decision, version, resolucion) => { Object.assign(reportes.find((x) => x.id === id), { estado: 'resuelto', decision, version_medico: version, resolucion, resuelto_at: en(0) }); },
       pagos: () => espera([{ id: 'g1', monto: 120, estado: 'aprobado', mp_payment_id: '98200011', aprobado_at: en(-30), created_at: en(-31), tutor: 'Tania Herrera Luna', principal: true },

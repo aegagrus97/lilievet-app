@@ -130,7 +130,7 @@ export function Registro() {
     password: d.password.length < 10 && 'Usa al menos 10 caracteres.',
     terminos: !d.terminos && 'Acepta los Términos y Condiciones para continuar.',
     privacidad: !d.privacidad && 'Acepta el Aviso de Privacidad para continuar.',
-    carta: mvz && !d.carta && 'Acepta la Carta del Médico Veterinario para continuar.',
+    carta: mvz && !d.carta && 'Acepta la Carta de Aceptación para Médicos Veterinarios para continuar.',
   };
   const valido = !Object.values(errores).some(Boolean);
   const err = (k) => (toque ? errores[k] || undefined : undefined);
@@ -177,7 +177,7 @@ export function Registro() {
           <span>Leí y acepto el <${EnlaceDoc} doc="privacidad" />.</span></label>
         ${errCasilla('privacidad')}
         ${mvz && html`<label class="check"><input type="checkbox" checked=${d.carta} onChange=${set('carta')} />
-          <span>Leí y acepto la <${EnlaceDoc} doc="carta" />: presto mis servicios de forma independiente.</span></label>`}
+          <span>Leí y acepto la <${EnlaceDoc} doc="carta" />. Declaro que ejerzo mi profesión de forma independiente, con mis propios medios, clientes y precios.</span></label>`}
         ${mvz && errCasilla('carta')}
       </div>
       ${nodoCaptcha}

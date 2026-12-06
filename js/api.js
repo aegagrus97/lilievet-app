@@ -164,6 +164,7 @@ function supabaseApi() {
       eliminarDatos: (id) => rpc('admin_eliminar_datos', { p_cuenta: id }),
       solicitudes: () => rpc('admin_solicitudes'),
       cerrarSolicitud: (id, estado, motivo) => rpc('admin_cerrar_solicitud', { p_solicitud: id, p_estado: estado, p_motivo: motivo }),
+      anularInasistencia: (solicitudId, motivo) => rpc('admin_anular_inasistencia', { p_solicitud: solicitudId, p_motivo: motivo }),
       reportes: () => rpc('admin_reportes'),
       resolverReporte: (id, decision, version, resolucion) => rpc('admin_resolver_reporte', { p_reporte: id, p_decision: decision, p_version_medico: version, p_resolucion: resolucion }),
       pagos: () => rpc('admin_pagos'),

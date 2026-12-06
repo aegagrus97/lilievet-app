@@ -96,9 +96,9 @@ CREATE OR REPLACE FUNCTION privado.advertencias_mvz(p_mvz uuid)
 AS $function$
   select count(*)::integer from app.solicitudes s
   where s.mvz_id = p_mvz
-    and s.cerrada_at > greatest(now() - interval '90 days', coalesce((select advertencias_desde from app.mvz where id = p_mvz), '-infinity'::timestamptz))
-    and ((s.estado = 'cancelada_mvz' and not (coalesce(s.motivo_cierre, '') = any (privado.motivos_sin_advertencia())))
-         or s.estado = 'mvz_no_asistio')
+    and s.cerrada_at > greatest(now() - interval '3 months', coalesce((select advertencias_desde from app.mvz where id = p_mvz), '-infinity'::timestamptz))
+    and s.inasistencia_anulada_at is null
+    and privado.tipo_inasistencia(s) is not null
 $function$
 ;
 
@@ -112,26 +112,30 @@ AS $function$
 declare
   n integer := privado.advertencias_mvz(p_mvz);
   m app.mvz;
+  s app.solicitudes;
   o record;
 begin
+  select * into s from app.solicitudes where id = p_solicitud;
+  if not found or privado.tipo_inasistencia(s) is null then return n; end if;
   select * into m from app.mvz where id = p_mvz for update;
   if not found or n = 0 then return n; end if;
   if n < 3 then
-    perform privado.avisar(p_mvz, 'advertencia', 'Advertencia ' || n || ' de 3 por cancelación',
-      'Registramos una cancelación de tu parte. Llevas ' || n || ' de 3 en los últimos 90 días; a la tercera tu cuenta se suspende.', p_solicitud);
+    perform privado.avisar(p_mvz, 'advertencia', 'Inasistencia ' || n || ' de 3',
+      case when s.estado = 'mvz_no_asistio' then 'Registramos que no te presentaste a una consulta confirmada. '
+           else 'Cancelaste una consulta confirmada con menos de 24 horas de anticipación. ' end
+      || 'Llevas ' || n || ' de 3 inasistencias en los últimos 3 meses; a la tercera tu cuenta se suspende (cláusula 12.2 de la Carta de Aceptación).', p_solicitud);
   elsif m.estado = 'aprobado' then
     update app.mvz set estado = 'suspendido', suspendido_por_cancelaciones_at = now() where id = p_mvz;
-    -- Las solicitudes que esperaban su respuesta pasan de inmediato a la siguiente opción del tutor
     for o in select solicitud_id from app.solicitud_opciones where mvz_id = p_mvz and estado = 'pendiente' loop
       update app.solicitud_opciones set estado = 'descartada', respondida_at = now() where solicitud_id = o.solicitud_id and mvz_id = p_mvz;
       perform privado.ofrecer_siguiente(o.solicitud_id);
     end loop;
     perform privado.avisar(p_mvz, 'suspension', 'Tu cuenta fue suspendida',
-      'Llegaste a 3 cancelaciones en 90 días, así que ya no recibes solicitudes nuevas. Tus consultas confirmadas siguen en pie: atiéndelas o cancélalas desde Solicitudes. Escríbenos para revisar tu cuenta.', p_solicitud);
-    perform privado.avisar_admins('suspension', 'Médico suspendido por cancelaciones',
+      'Llegaste a 3 inasistencias en 3 meses (cláusula 12.2 de la Carta de Aceptación), así que ya no recibes solicitudes nuevas. Tus consultas confirmadas siguen en pie: atiéndelas o cancélalas desde Solicitudes. Puedes pedir que revisemos la suspensión dentro de 5 días hábiles escribiendo a hola@lilievet.com.', p_solicitud);
+    perform privado.avisar_admins('suspension', 'Médico suspendido por inasistencias',
       (select coalesce(nombre || ' ' || apellidos, correo) from app.perfiles where id = p_mvz)
-      || ' llegó a 3 cancelaciones en 90 días y su cuenta se suspendió. Puedes reactivarla en el Panel, en Médicos.', p_solicitud);
-    perform privado.auditar('mvz_suspendido_cancelaciones', 'mvz', p_mvz::text, jsonb_build_object('advertencias', n));
+      || ' llegó a 3 inasistencias en 3 meses y su cuenta se suspendió. Revisa el detalle en el Panel, en Médicos.', p_solicitud);
+    perform privado.auditar('mvz_suspendido_cancelaciones', 'mvz', p_mvz::text, jsonb_build_object('inasistencias', n));
   end if;
   return n;
 end $function$
@@ -492,3 +496,35 @@ begin
   if p_rol is not null and v.rol <> p_rol then perform privado.error('Esta acción no está disponible para tu tipo de cuenta.'); end if;
   return v;
 end $function$
+
+-- Carta de Aceptación 12.2 (e) · 5 dic 2026
+CREATE OR REPLACE FUNCTION privado.tipo_inasistencia(s app.solicitudes)
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select case
+    when s.estado = 'mvz_no_asistio' then 'no_se_presento'
+    when s.estado = 'cancelada_mvz' and s.confirmada_at is not null
+         and s.cerrada_at > s.inicia_at - interval '24 hours'
+         and not (coalesce(s.motivo_cierre, '') = any (privado.motivos_sin_advertencia())) then 'cancelo_tarde'
+    else null end
+$function$
+;
+
+CREATE OR REPLACE FUNCTION privado.inasistencias_mvz(p_mvz uuid)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'solicitud_id', s.id, 'tipo', privado.tipo_inasistencia(s), 'inicia_at', s.inicia_at, 'cerrada_at', s.cerrada_at,
+    'motivo', s.motivo_cierre, 'anulada', s.inasistencia_anulada_at is not null, 'anulada_motivo', s.inasistencia_anulada_motivo,
+    'antes_de_reactivar', s.cerrada_at <= coalesce((select advertencias_desde from app.mvz where id = p_mvz), '-infinity'::timestamptz)
+  ) order by s.cerrada_at desc), '[]'::jsonb)
+  from app.solicitudes s
+  where s.mvz_id = p_mvz and s.cerrada_at > now() - interval '3 months' and privado.tipo_inasistencia(s) is not null
+$function$
+;

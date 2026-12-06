@@ -109,6 +109,28 @@ function ResumenVista({ r, onConteos }) {
 const Resumen = ({ onConteos }) => html`<${Lista} fn=${() => api.admin.resumen()}>${(r) => html`<${ResumenVista} r=${r} onConteos=${onConteos} />`}<//>`;
 
 // ───────── Médicos veterinarios ─────────
+// Inasistencias (Carta de Aceptación 12.2 e): no presentarse o cancelar una consulta confirmada con menos de 24 h.
+// Tres en tres meses suspenden la cuenta. Se pueden anular por caso fortuito o fuerza mayor.
+function Inasistencias({ m, recargar }) {
+  const toast = useToast();
+  const [abierta, setAbierta] = useState(null);
+  const [motivo, setMotivo] = useState('');
+  const [st, correr] = useAccion();
+  const lista = m.inasistencias || [];
+  const anular = async (id) => { if (await correr(() => api.admin.anularInasistencia(id, motivo))) { toast('Inasistencia anulada. Le avisamos al médico.'); setAbierta(null); setMotivo(''); recargar(); } };
+  if (!lista.length) return html`<span>Ninguna en los últimos 3 meses.</span>`;
+  return html`<ul class="hist">${lista.map((x) => html`<li key=${x.solicitud_id}>
+    <div class="spread"><span class=${x.anulada || x.antes_de_reactivar ? 'muted' : ''}>${x.tipo === 'no_se_presento' ? 'No se presentó' : 'Canceló con menos de 24 h'} · consulta del ${fechaHora(x.inicia_at)}</span>
+      ${x.anulada ? html`<${DS.Badge} tone="neutral">Anulada<//>` : x.antes_de_reactivar ? html`<${DS.Badge} tone="neutral">Antes de reactivar<//>` : html`<${DS.Badge} tone="error">Cuenta<//>`}</div>
+    ${x.motivo && html`<span class="small muted">Motivo del cierre: ${x.motivo}</span>`}
+    ${x.anulada && x.anulada_motivo && html`<span class="small muted">Se anuló por: ${x.anulada_motivo}</span>`}
+    ${!x.anulada && !x.antes_de_reactivar && (abierta === x.solicitud_id ? html`<div class="sub-box stack-sm">
+        <${DS.Field} label="¿Por qué se anula? (caso fortuito o fuerza mayor)" maxLength=${300} value=${motivo} onChange=${(e) => setMotivo(e.target.value)} />
+        ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
+        <div class="row"><${DS.Button} size="sm" disabled=${st.ocupado || motivo.trim().length < 5} onClick=${() => anular(x.solicitud_id)}>Anular inasistencia<//><${DS.Button} size="sm" variant="secondary" onClick=${() => { setAbierta(null); setMotivo(''); }}>No<//></div>
+      </div>` : html`<div><button type="button" class="linkish" onClick=${() => { setAbierta(x.solicitud_id); setMotivo(''); }}>Anular (caso fortuito o fuerza mayor)</button></div>`)}
+  </li>`)}</ul>`;
+}
 function Medico({ m, recargar }) {
   const toast = useToast();
   const [ced, setCed] = useState(false);
@@ -120,14 +142,14 @@ function Medico({ m, recargar }) {
     <div class="spread" style=${{ alignItems: 'flex-start' }}>
       <div class="medico-cab"><${FotoMvz} ruta=${m.foto} nombre=${`${m.nombre} ${m.apellidos}`} tam=${64} />
         <div><h3 class="section-title">${m.nombre} ${m.apellidos}</h3><p class="small muted">${m.correo} · ${telBonito(m.telefono)}</p></div></div>
-      <${DS.Badge} tone=${tono}>${{ pendiente: 'Por verificar', aprobado: 'Aprobado', suspendido: m.suspendido_por_cancelaciones ? 'Suspendido por cancelaciones' : 'Suspendido' }[m.estado]}<//>
+      <${DS.Badge} tone=${tono}>${{ pendiente: 'Por verificar', aprobado: 'Aprobado', suspendido: m.suspendido_por_cancelaciones ? 'Suspendido por inasistencias' : 'Suspendido' }[m.estado]}<//>
     </div>
     <dl class="datos">
       <dt>Foto</dt><dd>${m.foto ? html`Revisa que sea una foto real de su cara. <button type="button" class="linkish" disabled=${st.ocupado} onClick=${() => hacer('quitar_foto', 'Foto quitada. Le avisamos para que suba otra.')}>Quitar foto</button>` : 'Sin foto'}</dd>
       <dt>Presentación</dt><dd>${m.presentacion || 'Sin presentación'}</dd>
       <dt>Cédula</dt><dd>${m.cedula || 'Sin capturar'}${m.cedula_verificada_at ? ` · verificada el ${fechaDia(diaISO(m.cedula_verificada_at))}` : ''}</dd>
       <dt>Identidad</dt><dd>${m.identidad_verificada_at ? `Confirmada en videollamada el ${fechaDia(diaISO(m.identidad_verificada_at))}` : 'Sin confirmar'}</dd>
-      ${m.estado !== 'pendiente' && html`<dt>Advertencias</dt><dd>${m.advertencias || 0} de 3 por cancelación (últimos 90 días)${m.suspendido_por_cancelaciones ? '. Al reactivar, vuelven a cero.' : ''}</dd>`}
+      ${m.estado !== 'pendiente' && html`<dt>Inasistencias</dt><dd class="stack-sm"><b>${m.advertencias || 0} de 3</b> en los últimos 3 meses (no presentarse o cancelar con menos de 24 h)${m.suspendido_por_cancelaciones ? '. Al reactivar, vuelven a cero.' : ''}<${Inasistencias} m=${m} recargar=${recargar} /></dd>`}
       <dt>Zonas</dt><dd>${m.zonas.join(', ') || 'Sin zonas'}</dd>
       <dt>Agenda</dt><dd>${m.bloques} bloques a la semana${m.recibe_solicitudes ? '' : ' · en pausa'}</dd>
       <dt>Precios</dt><dd>${[['Consulta', m.precio_consulta], ['Vacunación', m.precio_vacunacion], ['Desparasitación', m.precio_desparasitacion]].filter((x) => x[1]).map((x) => `${x[0]} ${money(x[1])}`).join(' · ') || 'Sin precios'}</dd>
@@ -336,7 +358,7 @@ const PARAMS = [
   ['dias_agenda', 'Días hacia adelante que se pueden solicitar', ''],
   ['version_terminos', 'Versión vigente de los Términos', 'Es la que se guarda en cada aceptación nueva.'],
   ['version_privacidad', 'Versión vigente del Aviso de Privacidad', ''],
-  ['version_carta', 'Versión vigente de la Carta del Médico Veterinario', ''],
+  ['version_carta', 'Versión vigente de la Carta de Aceptación para Médicos Veterinarios', ''],
 ];
 function Parametro({ clave, etiqueta, ayuda, valor, recargar }) {
   const toast = useToast();

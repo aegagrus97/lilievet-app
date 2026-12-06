@@ -92,3 +92,8 @@ revoke all on function public.horarios_reagenda(uuid) from public, anon, authent
 revoke all on function public.pedir_reagenda(uuid, timestamp with time zone) from public, anon, authenticated, service_role;
 grant execute on function public.horarios_reagenda(uuid) to authenticated;
 grant execute on function public.pedir_reagenda(uuid, timestamp with time zone) to authenticated;
+
+-- Inasistencias de médicos (5 dic 2026)
+revoke all on function privado.tipo_inasistencia(app.solicitudes), privado.inasistencias_mvz(uuid) from public, anon, authenticated, service_role;
+revoke all on function public.admin_anular_inasistencia(uuid, text) from public, anon, authenticated, service_role;
+grant execute on function public.admin_anular_inasistencia(uuid, text) to authenticated;

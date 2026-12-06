@@ -97,7 +97,7 @@ begin
     if m.cedula_verificada_at is null then perform privado.error('Primero hay que aprobar la cuenta.'); end if;
     -- Al reactivar, las advertencias vuelven a cero (solo cuentan las cancelaciones posteriores)
     update app.mvz set estado = 'aprobado', advertencias_desde = now(), suspendido_por_cancelaciones_at = null where id = m.id;
-    perform privado.avisar(m.id, 'alta', 'Reactivamos tu cuenta', 'Ya puedes recibir solicitudes otra vez. Tus advertencias por cancelación empiezan de cero.');
+    perform privado.avisar(m.id, 'alta', 'Reactivamos tu cuenta', 'Ya puedes recibir solicitudes otra vez. Tus inasistencias empiezan de cero.');
   elsif p_accion = 'quitar_foto' then
     if m.foto is null then perform privado.error('Ese médico no tiene foto.'); end if;
     update app.mvz set foto = null where id = m.id;
@@ -206,6 +206,7 @@ AS $function$ declare v jsonb; begin
     'zonas', coalesce((select jsonb_agg(alcaldia order by alcaldia) from app.mvz_zonas where mvz_id = m.id), '[]'::jsonb),
     'bloques', (select count(*) from app.mvz_horario where mvz_id = m.id),
     'advertencias', privado.advertencias_mvz(m.id), 'suspendido_por_cancelaciones', m.suspendido_por_cancelaciones_at is not null,
+    'inasistencias', privado.inasistencias_mvz(m.id),
     'created_at', p.created_at) order by (m.estado = 'pendiente') desc, p.created_at desc), '[]'::jsonb) into v
   from app.mvz m join app.perfiles p on p.id = m.id;
   return v;
@@ -387,3 +388,22 @@ AS $function$ declare v jsonb; begin
     group by d.alcaldia) x;
   return v;
 end $function$
+
+CREATE OR REPLACE FUNCTION public.admin_anular_inasistencia(p_solicitud uuid, p_motivo text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare s app.solicitudes; v_motivo text := privado.txt(p_motivo, 5, 300, 'El motivo');
+begin
+  perform privado.exigir_admin();
+  select * into s from app.solicitudes where id = p_solicitud for update;
+  if not found or privado.tipo_inasistencia(s) is null then perform privado.error('Esa consulta no cuenta como inasistencia.'); end if;
+  if s.inasistencia_anulada_at is not null then perform privado.error('Esa inasistencia ya estaba anulada.'); end if;
+  update app.solicitudes set inasistencia_anulada_at = now(), inasistencia_anulada_motivo = v_motivo, inasistencia_anulada_por = auth.uid() where id = s.id;
+  perform privado.avisar(s.mvz_id, 'advertencia', 'Anulamos una inasistencia',
+    'La consulta del ' || privado.cuando(s.inicia_at) || ' ya no cuenta como inasistencia. Llevas ' || privado.advertencias_mvz(s.mvz_id) || ' de 3 en los últimos 3 meses.', s.id);
+  perform privado.auditar('anular_inasistencia', 'solicitud', s.id::text, jsonb_build_object('motivo', v_motivo));
+end $function$
+;

@@ -194,7 +194,7 @@ export const ESTADO = {
 export const OPCION = { en_espera: 'En espera', pendiente: 'Por responder', aceptada: 'Aceptó', rechazada: 'No pudo', sin_respuesta: 'No respondió', descartada: 'No disponible' };
 export const PAGO = { creado: 'Sin pagar', aprobado: 'Pagada', reembolso_pendiente: 'Reembolso en proceso', reembolsado: 'Reembolsada', contracargo: 'Contracargo' };
 export const REPORTE = { inasistencia_mvz: 'El médico veterinario no se presentó', reembolso: 'Solicitud de reembolso', tutor_ausente: 'El tutor no estaba o no permitió el acceso', datos_personales: 'Mis datos personales (acceso, corrección o eliminación)', otro: 'Otro asunto' };
-export const DOCUMENTO = { terminos: 'Términos y Condiciones', privacidad: 'Aviso de Privacidad', carta_mvz: 'Carta del Médico Veterinario', compartir_telefono: 'Compartir mi celular con tutores confirmados' };
+export const DOCUMENTO = { terminos: 'Términos y Condiciones', privacidad: 'Aviso de Privacidad', carta_mvz: 'Carta de Aceptación para Médicos Veterinarios', compartir_telefono: 'Compartir mi celular con tutores confirmados' };
 
 // Leyenda obligatoria de quién presta el servicio
 export const leyenda = (m) => `Servicio prestado por ${m.nombre}, cédula ${m.cedula}, médico veterinario independiente`;
@@ -211,5 +211,5 @@ export const MOTIVOS_TUTOR = [
   'Mi mascota ya está mejor', 'Ya no puedo en ese horario', 'Encontré atención en otro lugar',
   'Era una urgencia y fui a un hospital', 'El costo no me conviene',
 ].map((m) => ({ label: m, valor: m }));
-// Motivos del médico que no cuentan como advertencia (igual que privado.motivos_sin_advertencia en la base)
+// Motivos del médico que no cuentan como inasistencia (igual que privado.motivos_sin_advertencia en la base)
 export const SIN_ADVERTENCIA = ['El domicilio no corresponde a la zona', 'El tutor me pidió cancelar', 'No pude contactar al tutor'];
