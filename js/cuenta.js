@@ -75,7 +75,7 @@ function Celular({ perfil, onPerfil }) {
   const guardar = async () => {
     if (await correr(() => api.guardarTelefono(tel))) { await onPerfil(); toast(esMvz ? 'Celular guardado.' : 'Celular guardado. Ahora confírmalo por WhatsApp.'); }
   };
-  return html`<${Caja} titulo="Celular" sub="Lo usamos para avisarte de tus consultas. La otra parte solo lo ve cuando la consulta queda confirmada."
+  return html`<${Caja} titulo="Celular" sub="Lo usamos para avisarte de tus consultas. La otra parte solo lo ve 24 horas antes de la consulta confirmada (o al confirmarse, si falta menos)."
       extra=${perfil.telefono_verificado ? html`<${DS.Badge} tone="verificado">Verificado<//>` : html`<${DS.Badge} tone="pendiente">Sin verificar<//>`}>
     <div class="stack">
       <${DS.Field} label="Celular a 10 dígitos" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength=${14} value=${tel} onChange=${(e) => setTel(e.target.value)} />
@@ -151,12 +151,28 @@ export function FormReporte({ solicitudId = null, tipos, onListo, titulo = 'Envi
   </form>`;
 }
 
+// Finalidades opcionales del Aviso de Privacidad (4): se aceptan o no y se cambian aquí cuando quieras
+function Novedades({ perfil, onPerfil }) {
+  const toast = useToast();
+  const [st, correr] = useAccion();
+  const cambiar = async (e) => {
+    const v = e.target.checked;
+    if (await correr(() => api.guardarNovedades(v))) { toast(v ? 'Listo: te enviaremos novedades.' : 'Listo: ya no te enviaremos novedades.'); onPerfil && (await onPerfil().catch(() => {})); }
+  };
+  return html`<${Caja} titulo="Comunicaciones opcionales" sub="Negarte no afecta tu cuenta. También puedes darte de baja respondiendo BAJA por WhatsApp o escribiendo a hola@lilievet.com.">
+    <label class="check"><input type="checkbox" checked=${!!perfil.novedades} disabled=${st.ocupado} onChange=${cambiar} />
+      <span>Quiero recibir novedades, promociones y contenido sobre cuidado de mascotas, y que me contacten para entrevistas del piloto.</span></label>
+    ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
+  <//>`;
+}
+
 export function Perfil({ perfil, onPerfil }) {
   const [st, correr] = useAccion();
   return html`<div class="page page-narrow">
     <${PageHead} titulo="Perfil" sub=${perfil.rol === 'mvz' ? 'Tu cuenta de médico veterinario.' : 'Tu cuenta.'} />
     <${Nombre} perfil=${perfil} onPerfil=${onPerfil} />
     <${Celular} perfil=${perfil} onPerfil=${onPerfil} />
+    <${Novedades} perfil=${perfil} onPerfil=${onPerfil} />
     <${Caja} titulo="Documentos que aceptaste" sub="Guardamos la fecha, la hora y la versión de cada aceptación.">
       <div class="table-wrap"><table class="table">
         <thead><tr><th>Documento</th><th>Versión</th><th>Aceptado</th></tr></thead>

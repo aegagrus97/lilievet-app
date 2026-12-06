@@ -123,7 +123,7 @@ function Oferta({ s, precio, recargar }) {
       <span class=${'lv-req-timer' + (min <= 10 ? ' lv-req-timer-low' : '')}>Te quedan <b>${falta(s.oferta.vence_at)}</b> para responder</span></div>
     <div><h3 class="lv-req-title">${SERVICIO[s.servicio]} · ${mascotaTxt(s).toLowerCase()}</h3>
       ${s.motivo && html`<p class="lv-req-detail" style=${{ color: 'var(--ink)' }}><b>Lo que cuenta el tutor:</b> ${s.motivo}</p>`}
-      <p class="lv-req-detail">Verás el nombre, el celular y el domicilio del tutor cuando la consulta quede confirmada.</p></div>
+      <p class="lv-req-detail">Verás el nombre, el celular y el domicilio del tutor 24 horas antes de la consulta confirmada (o al confirmarse, si falta menos).</p></div>
     <div class="lv-req-rows">
       <div class="lv-req-row"><${Icon} name="clock" /><span>${ventana(s.inicia_at, s.termina_at)}</span></div>
       <div class="lv-req-row"><${Icon} name="pin" /><span>${s.colonia}, ${s.alcaldia}</span></div>

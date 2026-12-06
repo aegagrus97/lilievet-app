@@ -117,7 +117,7 @@ export function Solicitar({ perfil }) {
   if (P.exigir_telefono && !perfil.telefono_verificado) {
     return html`<div class="page page-narrow"><${PageHead} titulo="Solicitar consulta" />
       <${DS.EmptyState} who="lilie" title="Primero verifica tu celular" action=${html`<${DS.Button} block onClick=${() => ir('perfil')}>Ir a mi perfil<//>`}>
-        Así el médico veterinario puede contactarte cuando tu consulta quede confirmada.<//></div>`;
+        Así el médico veterinario puede contactarte 24 horas antes de la consulta confirmada (o al confirmarse, si falta menos).<//></div>`;
   }
 
   const edadMeses = /^\d{1,2}$/.test(String(d.edad)) ? Number(d.edad) * (d.edadUnidad === 'anios' ? 12 : 1) : null;
@@ -188,7 +188,7 @@ export function Solicitar({ perfil }) {
     </section>`}
 
     ${paso === 2 && html`<section class="box stack">
-      <${DS.Notice} tone="info">Tu domicilio completo solo se comparte con el médico veterinario cuando la consulta queda confirmada. Antes solo ve la colonia y la alcaldía o municipio.<//>
+      <${DS.Notice} tone="info">Tu domicilio completo solo se comparte con el médico veterinario 24 horas antes de la consulta confirmada (o al confirmarse, si falta menos). Antes solo ve la colonia y la alcaldía o municipio.<//>
       <div class="field-row">
         <${DS.Field} label="Código postal" inputMode="numeric" maxLength=${5} autoComplete="postal-code" value=${d.cp}
           onChange=${(e) => { const cp = e.target.value.replace(/\D/g, '').slice(0, 5); const a = zonaDeCP(cp, d.alcaldia, P); setD({ ...d, cp, alcaldia: a, ...(a !== d.alcaldia ? { inicia_at: null, medicos: [] } : {}) }); }}
@@ -244,6 +244,7 @@ export function Solicitar({ perfil }) {
               ${pos >= 0 && html`<${DS.Badge} tone="completado">${ORDEN[pos]}<//>`}
             </div>
             <div><${DS.Badge} tone="verificado">Cédula verificada el ${fechaDia(diaISO(m.cedula_verificada_at))}<//></div>
+            <p class="small muted">${m.seguro_rc ? 'Declaró contar con seguro de responsabilidad civil profesional.' : 'No declaró seguro de responsabilidad civil profesional.'}</p>
             ${m.presentacion && html`<p class="small">${m.presentacion}</p>`}
             <div class="spread">
               <div class="lv-price">${money(m.precio)}<small>${d.servicio === 'consulta' ? 'consulta, directo al médico' : 'desde, directo al médico'} · ${m.medios_pago.map((x) => MEDIO_PAGO[x]).join(', ').toLowerCase() || 'pregunta el medio de pago'}</small></div>

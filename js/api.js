@@ -66,6 +66,7 @@ function supabaseApi() {
           data: {
             rol: d.rol, nombre: d.nombre.trim(), apellidos: d.apellidos.trim(), telefono: soloDigitos(d.telefono),
             acepta_terminos: d.terminos ? 'true' : 'false', acepta_privacidad: d.privacidad ? 'true' : 'false',
+            acepta_novedades: d.novedades ? 'true' : 'false',
           },
         },
       }));
@@ -135,6 +136,7 @@ function supabaseApi() {
     responderSolicitud: (id, acepta) => rpc('responder_solicitud', { p_solicitud: id, p_acepta: acepta }),
     cancelarComoMvz: (id, motivo) => rpc('cancelar_como_mvz', { p_solicitud: id, p_motivo: motivo }),
     proponerReagenda: (id, inicia) => rpc('proponer_reagenda', { p_solicitud: id, p_inicia_at: inicia }),
+    guardarNovedades: (acepta) => rpc('guardar_novedades', { p_acepta: !!acepta }),
     carta: () => rpc('carta_mvz'),
     aceptarCarta: (version) => rpc('aceptar_carta', { p_version: version }),
     registrarLlegada: (id, codigo) => rpc('registrar_llegada', { p_solicitud: id, p_codigo: codigo }),

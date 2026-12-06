@@ -10,14 +10,14 @@ export const cargaMvz = (m, cambios = {}) => ({
   cedula: m.cedula || '', presentacion: m.presentacion || '',
   precio_consulta: m.precio_consulta ?? '', precio_vacunacion: m.precio_vacunacion ?? '', precio_desparasitacion: m.precio_desparasitacion ?? '',
   medios_pago: m.medios_pago || [], zonas: m.zonas || [], comparte_telefono: m.comparte_telefono ? 'true' : 'false',
-  recibe_solicitudes: m.recibe_solicitudes !== false, ...cambios,
+  recibe_solicitudes: m.recibe_solicitudes !== false, seguro_rc: !!m.seguro_rc, ...cambios,
 });
 
 // Para saber si hay cambios sin guardar: mismos datos aunque lleguen como número o texto, y sin las zonas (van en Agenda)
 const comparable = (x) => JSON.stringify({
   cedula: soloDigitos(x.cedula || ''), presentacion: (x.presentacion || '').trim(),
   precio_consulta: String(x.precio_consulta ?? ''), precio_vacunacion: String(x.precio_vacunacion ?? ''), precio_desparasitacion: String(x.precio_desparasitacion ?? ''),
-  medios_pago: [...(x.medios_pago || [])].sort(), comparte_telefono: !!x.comparte_telefono && x.comparte_telefono !== 'false', recibe_solicitudes: !!x.recibe_solicitudes,
+  medios_pago: [...(x.medios_pago || [])].sort(), comparte_telefono: !!x.comparte_telefono && x.comparte_telefono !== 'false', recibe_solicitudes: !!x.recibe_solicitudes, seguro_rc: !!x.seguro_rc,
 });
 
 // La foto se recorta en cuadro y se reduce a 600 px en el navegador antes de subirla.
@@ -141,7 +141,9 @@ export function Servicios({ perfil, onPerfil }) {
     <${Caja} titulo="Contacto y disponibilidad">
       <div class="stack-sm">
         <label class="check"><input type="checkbox" checked=${d.comparte_telefono} onChange=${set('comparte_telefono')} />
-          <span>Acepto que LilieVET comparta mi nombre y mi celular con el tutor <b>cuando su consulta conmigo quede confirmada</b>. Es necesario para recibir solicitudes.</span></label>
+          <span>Acepto que LilieVET comparta mi nombre y mi celular con el tutor de cada consulta confirmada, <b>24 horas antes de la consulta</b> (o al confirmarse, si falta menos). Es necesario para recibir solicitudes.</span></label>
+        <label class="check"><input type="checkbox" checked=${d.seguro_rc} onChange=${set('seguro_rc')} />
+          <span>Declaro que cuento con <b>seguro de responsabilidad civil profesional</b> vigente. Es opcional: los tutores ven en tu perfil si lo declaraste.</span></label>
         <label class="check"><input type="checkbox" checked=${d.recibe_solicitudes} onChange=${set('recibe_solicitudes')} />
           <span>Quiero recibir solicitudes. Desmárcalo para pausar tu cuenta unos días.</span></label>
       </div>

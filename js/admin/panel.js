@@ -156,6 +156,8 @@ function Medico({ m, recargar }) {
       <dt>Precios</dt><dd>${[['Consulta', m.precio_consulta], ['Vacunación', m.precio_vacunacion], ['Desparasitación', m.precio_desparasitacion]].filter((x) => x[1]).map((x) => `${x[0]} ${money(x[1])}`).join(' · ') || 'Sin precios'}</dd>
       <dt>Cobra con</dt><dd>${m.medios_pago.map((x) => MEDIO_PAGO[x]).join(', ') || 'Sin indicar'}</dd>
       <dt>Celular</dt><dd>${m.comparte_telefono ? 'Aceptó compartirlo con tutores confirmados' : 'No ha aceptado compartirlo'}</dd>
+      <dt>Seguro RC</dt><dd>${m.seguro_rc ? 'Declaró contar con seguro de responsabilidad civil' : 'No lo declaró'}</dd>
+      <dt>Novedades</dt><dd>${m.novedades ? html`Aceptó recibirlas · <button type="button" class="linkish" disabled=${st.ocupado} onClick=${async () => { if (await correr(() => api.admin.cuenta(m.id, 'quitar_novedades'))) { toast('Lo dimos de baja de novedades.'); recargar(); } }}>Dar de baja</button>` : 'No'}</dd>
     </dl>
     ${m.estado === 'pendiente' && m.cedula && html`<div class="sub-box stack-sm">
       <p class="small">Busca la cédula en el <a href="https://cedulaprofesional.sep.gob.mx/" target="_blank" rel="noopener noreferrer">Registro Nacional de Profesionistas</a> y confirma su identidad en videollamada. No guardes copias de su identificación.</p>
@@ -287,12 +289,13 @@ function Tutores({ onConteos }) {
       <${ConteoTutores} lista=${todos} onConteos=${onConteos} />
       ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
       ${!lista.length && html`<${Vacio}>Aún no se registra ningún tutor.<//>`}
-      ${lista.length > 0 && html`<${Tabla} cab=${['Nombre', 'Contacto', 'Celular', 'Solicitudes', 'Reclamos', 'Alta', '']}>
+      ${lista.length > 0 && html`<${Tabla} cab=${['Nombre', 'Contacto', 'Celular', 'Solicitudes', 'Reclamos', 'Novedades', 'Alta', '']}>
         ${lista.map((t) => html`<tr key=${t.id}><td>${t.nombre} ${t.apellidos}${t.bloqueada ? html` <${DS.Badge} tone="error">Suspendida<//>` : ''}</td>
           <td class="small">${t.correo}<br />${telBonito(t.telefono)}</td>
           <td>${t.telefono_verificado_at ? html`<${DS.Badge} tone="verificado">Verificado<//>` : html`<${DS.Badge} tone="pendiente">Por verificar<//><br /><button type="button" class="linkish" disabled=${st.ocupado} onClick=${() => hacer(t.id, 'verificar_telefono', 'Celular marcado como verificado.')}>Marcar verificado</button>`}</td>
           <td class="num">${t.solicitudes}</td>
           <td class="nw">${t.reclamos > 0 ? html`<${DS.Badge} tone=${t.reclamos >= 2 ? 'error' : 'neutral'}>${t.reclamos} ${t.reclamos === 1 ? 'reclamo' : 'reclamos'}<//>${t.reclamos_reembolsados > 0 ? html`<br /><span class="small muted">${t.reclamos_reembolsados} reembolsado${t.reclamos_reembolsados === 1 ? '' : 's'}</span>` : ''}` : html`<span class="muted">—</span>`}</td>
+          <td class="nw">${t.novedades ? html`Sí<br /><button type="button" class="linkish" disabled=${st.ocupado} onClick=${() => hacer(t.id, 'quitar_novedades', 'Lo dimos de baja de novedades.')}>Dar de baja</button>` : 'No'}</td>
           <td class="nw">${fechaDia(diaISO(t.created_at))}</td>
           <td><button type="button" class="linkish" disabled=${st.ocupado} onClick=${() => hacer(t.id, t.bloqueada ? 'desbloquear' : 'bloquear', t.bloqueada ? 'Cuenta reactivada.' : 'Cuenta suspendida.')}>${t.bloqueada ? 'Reactivar' : 'Suspender'}</button>
             ${' · '}${porBorrar === t.id

@@ -113,7 +113,7 @@ export function Entrar() {
 }
 
 export function Registro() {
-  const [d, setD] = useState({ rol: 'tutor', nombre: '', apellidos: '', correo: '', telefono: '', password: '', terminos: false, privacidad: false });
+  const [d, setD] = useState({ rol: 'tutor', nombre: '', apellidos: '', correo: '', telefono: '', password: '', terminos: false, privacidad: false, novedades: false });
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [toque, setToque] = useState(false);
@@ -165,7 +165,7 @@ export function Registro() {
       ${mvz && html`<p class="small muted" style=${{ marginTop: -8 }}>Tu nombre como aparece en tu cédula profesional, sin “Dr.” ni “Dra.”.</p>`}
       <${DS.Field} label="Correo" type="email" autoComplete="email" maxLength=${120} value=${d.correo} onChange=${set('correo')} error=${err('correo')} />
       <${DS.Field} label="Celular" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength=${14} value=${d.telefono} onChange=${set('telefono')} error=${err('telefono')}
-        hint=${mvz ? 'Solo lo ve el tutor cuando su consulta contigo queda confirmada.' : 'Solo lo ve el médico veterinario cuando tu consulta queda confirmada.'} />
+        hint=${mvz ? 'Solo lo ve el tutor de cada consulta, 24 horas antes de la consulta confirmada (o al confirmarse, si falta menos).' : 'Solo lo ve tu médico veterinario, 24 horas antes de la consulta confirmada (o al confirmarse, si falta menos).'} />
       <${DS.Field} label="Contraseña" type="password" autoComplete="new-password" value=${d.password} onChange=${set('password')} error=${err('password')} hint="Al menos 10 caracteres. No uses la misma de otro sitio." />
       ${mvz && html`<${DS.Notice} tone="info">Después de crear tu cuenta escribes tu número de cédula. Confirmamos tu identidad en una videollamada y revisamos tu cédula antes de que recibas solicitudes. No guardamos copia de tu identificación.<//>`}
       <div class="stack-sm">
@@ -177,6 +177,8 @@ export function Registro() {
             ? html`Leí el <${EnlaceDoc} doc="privacidad" /> y consiento el tratamiento de mis datos personales y la publicación de mi perfil profesional.`
             : html`Leí el <${EnlaceDoc} doc="privacidad" /> y consiento el tratamiento de mis datos personales, incluidos los datos de mis pagos, para las finalidades necesarias.`}</span></label>
         ${errCasilla('privacidad')}
+        <label class="check"><input type="checkbox" checked=${d.novedades} onChange=${set('novedades')} />
+          <span>Quiero recibir novedades y que me contacten para entrevistas del piloto. <span class="muted">(Opcional)</span></span></label>
         ${mvz && html`<p class="small muted">Al entrar por primera vez te mostramos la Carta de Aceptación para Médicos Veterinarios para que la leas y la aceptes antes de continuar.</p>`}
       </div>
       ${nodoCaptcha}
