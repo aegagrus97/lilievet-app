@@ -482,7 +482,7 @@ begin
 end $function$
 ;
 
--- Cláusula 7.3 de los Términos: el médico ya está en el domicilio (registró el código de visita) y no puede atender
+-- Cláusula 7.3 de los Términos: el médico ya está en el domicilio y no puede atender
 -- porque la mascota necesita hospital, la información era falsa o no puede trabajar con seguridad: la cuota no se reembolsa
 CREATE OR REPLACE FUNCTION public.cerrar_en_domicilio(p_solicitud uuid, p_motivo text)
  RETURNS void
@@ -497,7 +497,8 @@ begin
   end if;
   select * into s from app.solicitudes where id = p_solicitud and mvz_id = y.id for update;
   if not found or s.estado not in ('confirmada', 'realizada') then perform privado.error('Esta consulta ya está cerrada.'); end if;
-  if s.llegada_at is null then perform privado.error('Primero registra tu llegada con el código de visita del tutor.'); end if;
+  -- El código de visita no es obligatorio (solo sirve de prueba si el tutor reclama); basta con estar en el horario
+  if now() < s.inicia_at - interval '1 hour' then perform privado.error('Esto se usa al llegar al domicilio. Si no podrás ir, cancela la consulta.'); end if;
   if now() > s.termina_at + interval '6 hours' then perform privado.error('Ya pasó el plazo para hacerlo desde la app. Envía un reporte.'); end if;
   update app.solicitudes set estado = 'tutor_ausente', cerrada_at = now(), motivo_cierre = p_motivo, reagenda_propuesta_at = null where id = s.id;
   perform privado.avisar(s.tutor_id, 'cierre', 'No fue posible atender a tu mascota',

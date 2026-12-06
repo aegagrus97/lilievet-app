@@ -213,5 +213,5 @@ export const MOTIVOS_TUTOR = [
 ].map((m) => ({ label: m, valor: m }));
 // Motivos del médico que no cuentan como inasistencia (igual que privado.motivos_sin_advertencia en la base)
 export const SIN_ADVERTENCIA = ['El domicilio no corresponde a la zona', 'El tutor me pidió cancelar', 'No pude contactar al tutor'];
-// Cláusula 7.3: el médico ya está en el domicilio (código de visita registrado) y no puede atender; la cuota no se reembolsa
+// Cláusula 7.3: el médico ya está en el domicilio y no puede atender; la cuota no se reembolsa
 export const MOTIVOS_DOMICILIO = ['La mascota necesita atención en hospital', 'La información de la solicitud no es correcta', 'No puedo atender con seguridad'];

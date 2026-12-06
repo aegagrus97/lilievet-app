@@ -195,8 +195,9 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
   const cuentaComoInasistencia = s.estado === 'confirmada' && new Date(s.inicia_at).getTime() - Date.now() < 24 * H;
   const puedeCambiar = ['por_pagar', 'confirmada'].includes(s.estado) && s.reagendas < 1 && !s.reagenda_propuesta_at && !empezo && !s.llegada_at;
   const cancelar = async () => { if (await correr(() => api.cancelarComoMvz(s.id, motivo))) { toast('Consulta cancelada. Avisamos al tutor.'); recargar(); onPerfil && onPerfil().catch(() => {}); } };
-  // Cláusula 7.3: ya registró su llegada y no puede atender por causa del tutor o de la mascota: no se reembolsa
-  const puedeCerrarAqui = ['confirmada', 'realizada'].includes(s.estado) && s.llegada_at && Date.now() <= new Date(s.termina_at).getTime() + 6 * H;
+  // Cláusula 7.3: ya está en el domicilio y no puede atender por causa del tutor o de la mascota: no se reembolsa
+  // (el código de visita no es obligatorio; si lo registró, sirve de prueba si el tutor reclama)
+  const puedeCerrarAqui = ['confirmada', 'realizada'].includes(s.estado) && Date.now() >= new Date(s.inicia_at).getTime() - H && Date.now() <= new Date(s.termina_at).getTime() + 6 * H;
   const cerrarAqui = async () => { if (await correr(() => api.cerrarEnDomicilio(s.id, motivo))) { toast('Consulta cerrada. Avisamos al tutor.'); recargar(); } };
   const responder = async (acepta) => { if (await correr(() => api.responderReagenda(s.id, acepta))) { toast(acepta ? 'Nuevo horario confirmado. Avisamos al tutor.' : 'Se conserva el horario actual. Avisamos al tutor.'); recargar(); } };
   const badge = { por_pagar: ['pendiente', 'Esperando pago del tutor'], confirmada: ['verificado', 'Confirmada'], realizada: ['completado', 'Realizada'] }[s.estado] || ['neutral', 'Cerrada'];
@@ -245,7 +246,7 @@ function Consulta({ s, recargar, advertencias = 0, onPerfil }) {
     ${modo === 'no_atendi' && html`<div class="sub-box stack-sm">
       <p class="small"><b>¿Por qué no fue posible atender?</b></p>
       <div class="row">${MOTIVOS_DOMICILIO.map((m) => html`<${DS.Chip} key=${m} checked=${motivo === m} onChange=${() => setMotivo(m)}>${m}<//>`)}</div>
-      <p class="small muted">Según la cláusula 7.3 de los Términos, en estos casos la cuota del tutor no se reembolsa y no cuenta como inasistencia. El tutor verá el motivo y puede enviar un reporte si no está de acuerdo. Si es por otra razón, usa “Reportar un problema”.</p>
+      <p class="small muted">Según la cláusula 7.3 de los Términos, en estos casos la cuota del tutor no se reembolsa y no cuenta como inasistencia. El tutor verá el motivo y puede enviar un reporte si no está de acuerdo${s.llegada_at ? '; tu llegada registrada con el código sirve de prueba' : '. Si aún no registras el código de visita, regístralo antes: es tu prueba si el tutor reclama'}. Si es por otra razón, usa “Reportar un problema”.</p>
       ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
       <div class="row"><${DS.Button} size="sm" disabled=${st.ocupado || !MOTIVOS_DOMICILIO.includes(motivo)} onClick=${cerrarAqui}>Cerrar sin atender<//><${DS.Button} size="sm" variant="secondary" onClick=${() => setModo(null)}>Volver<//></div>
     </div>`}
