@@ -166,7 +166,7 @@ Para que un tutor no pueda decir que el médico no fue y pedir la cuota de vuelt
 
 Cláusula 7.3 de los Términos. Desde una hora antes del horario y hasta seis horas después, en la consulta confirmada aparece "No fue posible atender" con tres motivos: "La mascota necesita atención en hospital", "La información de la solicitud no es correcta" y "No puedo atender con seguridad" (`MOTIVOS_DOMICILIO` en `js/lib.js` y `public.cerrar_en_domicilio`). La consulta se cierra como `tutor_ausente`: la cuota **no** se reembolsa y no cuenta como inasistencia. El tutor recibe un aviso con el motivo y puede enviar un reporte si no está de acuerdo. No exige el código de visita: el código solo sirve de prueba si el tutor reclama (si el médico lo olvida, la consulta cuenta igual). Para otros motivos el médico usa "Reportar un problema".
 
-**Pendiente en los Términos (versión siguiente):** mencionar el código de visita como una prueba (no la única) de que la visita ocurrió, para reclamos y reembolsos (cláusula 7.2).
+**Términos 1.1 (5 dic 2026):** la cláusula 7.2 ya dice que el código de visita registrado es prueba de que la visita ocurrió, y que sin él puede acreditarse por otros medios. `version_terminos` = 2026-12. Cambiar la versión no vuelve a pedir la aceptación a quien ya tiene cuenta.
 
 ## Ver el diseño sin conectar nada
 
