@@ -82,11 +82,13 @@ function VistaPrevia({ perfil, d }) {
   const m = perfil.mvz;
   const nombre = `${perfil.nombre} ${perfil.apellidos}`;
   const precio = d.precio_consulta || d.precio_vacunacion || d.precio_desparasitacion;
+  const soloPrev = !d.precio_consulta && !!(d.precio_vacunacion || d.precio_desparasitacion);
   return html`<div class="vista-previa stack-sm">
     <span class="small muted"><b>Vista previa:</b> así te ven los tutores al elegir médico.</span>
     <article class="medico" style=${{ margin: 0 }}>
       <div class="medico-cab"><${FotoMvz} ruta=${m.foto} nombre=${nombre} />
         <div><h3 class="lv-card-name">${nombre}</h3><p class="lv-card-sub">Cédula ${d.cedula || '—'} · médico veterinario independiente</p></div></div>
+      ${soloPrev && html`<div><${DS.Badge} tone="neutral">Medicina preventiva: vacunas y desparasitación<//></div>`}
       ${d.presentacion.trim() ? html`<p class="small">${d.presentacion.trim()}</p>` : html`<p class="small muted">Aquí aparecerá tu presentación.</p>`}
       ${precio && html`<div class="lv-price">${money(precio)}<small>${d.precio_consulta ? 'consulta' : 'desde'}, directo al médico</small></div>`}
     </article>
@@ -98,13 +100,19 @@ export function Servicios({ perfil, onPerfil }) {
   const m = perfil.mvz;
   const [d, setD] = useState(() => ({ ...cargaMvz(m), comparte_telefono: !!m.comparte_telefono }));
   const [st, correr] = useAccion();
+  // Solo medicina preventiva = sin precio de consulta. No se guarda aparte: lo deciden los precios.
+  const [soloPrev, setSoloPrev] = useState(() => !m.precio_consulta && !!(m.precio_vacunacion || m.precio_desparasitacion));
+  const elegirTipo = (prev) => { setSoloPrev(prev); if (prev) setD({ ...d, precio_consulta: '' }); };
   const set = (k) => (e) => setD({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const precio = (k) => (e) => setD({ ...d, [k]: soloDigitos(e.target.value).slice(0, 5) });
   const medio = (k) => () => setD({ ...d, medios_pago: d.medios_pago.includes(k) ? d.medios_pago.filter((x) => x !== k) : [...d.medios_pago, k] });
   const pendiente = comparable(d) !== comparable({ ...cargaMvz(m), comparte_telefono: !!m.comparte_telefono });
   // Las zonas se guardan en Agenda: aquí se manda la versión guardada, no una copia vieja
   const [estado, guardar] = useGuardado('servicios', 'tus servicios', pendiente, async () => {
-    const ok = await correr(() => api.guardarPerfilMvz({ ...d, zonas: m.zonas, cedula: soloDigitos(d.cedula), comparte_telefono: d.comparte_telefono ? 'true' : 'false' }));
+    const ok = await correr(async () => {
+      if (soloPrev && !d.precio_vacunacion && !d.precio_desparasitacion) throw new Error('Pon el precio de vacunación, de desparasitación o de ambos.');
+      return api.guardarPerfilMvz({ ...d, zonas: m.zonas, cedula: soloDigitos(d.cedula), comparte_telefono: d.comparte_telefono ? 'true' : 'false' });
+    });
     if (!ok) return false;
     await onPerfil(); return true;
   });
@@ -127,13 +135,17 @@ export function Servicios({ perfil, onPerfil }) {
           hint=${verificada ? 'Ya la verificamos. Para corregirla, escríbenos.' : 'La consultamos en el Registro Nacional de Profesionistas. Los tutores ven tu nombre y este número.'} />
       </div>
     <//>
-    <${Caja} titulo="Precios" sub="El tutor te paga directo. LilieVET no cobra comisión ni retiene nada. Deja en blanco lo que no ofrezcas.">
+    <${Caja} titulo="Servicios y precios" sub="El tutor te paga directo. LilieVET no cobra comisión ni retiene nada.">
       <div class="stack">
-        <${DS.Field} label="Consulta general" inputMode="numeric" value=${d.precio_consulta} onChange=${precio('precio_consulta')} hint="Precio cerrado, en pesos, con tu traslado incluido." />
+        <div class="stack-sm"><span class="small"><b>¿Qué servicios ofreces?</b></span>
+          <${DS.OptionCard} name="tipo_servicio" title="Consulta general y medicina preventiva" description="Consultas, vacunas y desparasitaciones." checked=${!soloPrev} onChange=${() => elegirTipo(false)} />
+          <${DS.OptionCard} name="tipo_servicio" title="Solo medicina preventiva" description="Solo vacunas y desparasitaciones. No te llegan solicitudes de consulta general." checked=${soloPrev} onChange=${() => elegirTipo(true)} /></div>
+        ${!soloPrev && html`<${DS.Field} label="Consulta general" inputMode="numeric" value=${d.precio_consulta} onChange=${precio('precio_consulta')} hint="Precio cerrado, en pesos, con tu traslado incluido." />`}
         <div class="field-row">
           <${DS.Field} label="Vacunación, desde" inputMode="numeric" value=${d.precio_vacunacion} onChange=${precio('precio_vacunacion')} />
           <${DS.Field} label="Desparasitación, desde" inputMode="numeric" value=${d.precio_desparasitacion} onChange=${precio('precio_desparasitacion')} />
         </div>
+        <span class="small muted">${soloPrev ? 'Pon al menos uno. Solo te llegan solicitudes de los servicios con precio.' : 'Deja en blanco lo que no ofrezcas: solo te llegan solicitudes de los servicios con precio.'}</span>
         <div class="stack-sm"><span class="small"><b>Medios de pago que aceptas</b></span>
           <div class="row">${Object.keys(MEDIO_PAGO).map((k) => html`<${DS.Chip} key=${k} checked=${d.medios_pago.includes(k)} onChange=${medio(k)}>${MEDIO_PAGO[k]}<//>`)}</div></div>
       </div>
