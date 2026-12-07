@@ -100,6 +100,10 @@ No necesita plantilla de autenticación (el tutor escribe primero) y las respues
 2. **Número real:** chip nuevo (decidido el 5 dic; el 55 4803 1238 se queda para soporte humano). Registrarlo en Paso 2, cambiar `WHATSAPP_PHONE_ID` y agregar en `config.js` un número aparte para el botón "Enviar mensaje por WhatsApp" del Perfil.
 3. Cambiar el texto del Perfil para decir que se verifica al instante.
 
+**Avisos por WhatsApp (6 dic 2026):** plantilla `lilievet_aviso` (Utilidad, es_MX) enviada a revisión. Cuerpo: "Hola, tienes un aviso nuevo en LilieVET: *{{1}}* — Entra a {{2}} para ver los detalles." Cuando esté **Activa**, agregar el secreto `WHATSAPP_TEMPLATE` = `lilievet_aviso` y mandar un aviso de prueba. Con el número de prueba solo llega a los destinatarios agregados en Meta (máx. 5).
+
+**Verificación del negocio (6 dic 2026):** enviada en Meta como sociedad unipersonal registrada, a nombre de Katia (constancia del SAT, RESICO, actividad de procesamiento de información y páginas web desde el 21 nov 2026), sitio lilievet.com. Meta tarda unos 2 días hábiles.
+
 **Código (5 dic 2026), aplicado en la base y publicado:**
 - `supabase/esquema/92_whatsapp_verificacion.sql`: tabla `app.whatsapp_entrantes` (evita procesar dos veces un mensaje y frena más de 5 intentos por hora) y `srv_verificar_celular_wa`. Si no coincide, avisa a las administradoras; la respuesta al remitente es la misma exista o no la cuenta.
 - `supabase/functions/whatsapp-webhook`: valida la firma de Meta, solo actúa sobre mensajes que piden verificar y traen un correo, y contesta por WhatsApp. Se publica con `verify_jwt = false`.
