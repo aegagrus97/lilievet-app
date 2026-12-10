@@ -14,4 +14,5 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
+  X-Robots-Tag: noindex, nofollow
   ! Access-Control-Allow-Origin
