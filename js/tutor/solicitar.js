@@ -244,7 +244,6 @@ export function Solicitar({ perfil }) {
               ${pos >= 0 && html`<${DS.Badge} tone="completado">${ORDEN[pos]}<//>`}
             </div>
             <div><${DS.Badge} tone="verificado">Cédula verificada el ${fechaDia(diaISO(m.cedula_verificada_at))}<//></div>
-            <p class="small muted">${m.seguro_rc ? 'Declaró contar con seguro de responsabilidad civil profesional.' : 'No declaró seguro de responsabilidad civil profesional.'}</p>
             ${m.presentacion && html`<p class="small">${m.presentacion}</p>`}
             <div class="spread">
               <div class="lv-price">${money(m.precio)}<small>${d.servicio === 'consulta' ? 'consulta, directo al médico' : 'desde, directo al médico'} · ${m.medios_pago.map((x) => MEDIO_PAGO[x]).join(', ').toLowerCase() || 'pregunta el medio de pago'}</small></div>

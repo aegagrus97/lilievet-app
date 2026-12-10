@@ -143,7 +143,7 @@ export function Servicios({ perfil, onPerfil }) {
         <label class="check"><input type="checkbox" checked=${d.comparte_telefono} onChange=${set('comparte_telefono')} />
           <span>Acepto que LilieVET comparta mi nombre y mi celular con el tutor de cada consulta confirmada, <b>24 horas antes de la consulta</b> (o al confirmarse, si falta menos). Es necesario para recibir solicitudes.</span></label>
         <label class="check"><input type="checkbox" checked=${d.seguro_rc} onChange=${set('seguro_rc')} />
-          <span>Declaro que cuento con <b>seguro de responsabilidad civil profesional</b> vigente. Es opcional: los tutores ven en tu perfil si lo declaraste.</span></label>
+          <span>Declaro que cuento con <b>seguro de responsabilidad civil profesional</b> vigente. Es opcional y solo lo ve el equipo de LilieVET.</span></label>
         <label class="check"><input type="checkbox" checked=${d.recibe_solicitudes} onChange=${set('recibe_solicitudes')} />
           <span>Quiero recibir solicitudes. Desmárcalo para pausar tu cuenta unos días.</span></label>
       </div>
