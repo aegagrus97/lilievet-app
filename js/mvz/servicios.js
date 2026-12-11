@@ -127,7 +127,7 @@ export function Servicios({ perfil, onPerfil }) {
           hint=${verificada ? 'Ya la verificamos. Para corregirla, escríbenos.' : 'La consultamos en el Registro Nacional de Profesionistas. Los tutores ven tu nombre y este número.'} />
       </div>
     <//>
-    <${Caja} titulo="Precios" sub="El tutor te paga directo. LilieVET no cobra comisión ni retiene nada. Deja en blanco lo que no ofrezcas.">
+    <${Caja} titulo="Precios" sub="Pon lo que quieres recibir: el tutor te lo paga directo en la visita. La cuota de servicio de LilieVET la paga el tutor aparte, así que no la sumes a tu precio. LilieVET no cobra comisión ni retiene nada. Deja en blanco lo que no ofrezcas.">
       <div class="stack">
         <${DS.Field} label="Consulta general" inputMode="numeric" value=${d.precio_consulta} onChange=${precio('precio_consulta')} hint="Precio cerrado, en pesos, con tu traslado incluido." />
         <div class="field-row">
