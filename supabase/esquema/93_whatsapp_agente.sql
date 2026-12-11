@@ -46,6 +46,9 @@ begin
              where telefono = v_tel and created_at > now() - interval '24 hours'
              order by id desc limit 16) h), '[]'::jsonb),
     'cuota', privado.param('cuota_servicio'),
+    -- Consulta más barata entre los médicos aprobados (para "hay desde $...")
+    'precio_desde', (select min(m.precio_consulta) from app.mvz m join app.perfiles p on p.id = m.id
+                     where m.estado = 'aprobado' and not p.bloqueada and m.precio_consulta > 0),
     'minutos_respuesta', privado.param('minutos_respuesta'),
     'horas_para_pagar', privado.param('horas_para_pagar'),
     'horas_cancelacion', privado.param('horas_cancelacion'),

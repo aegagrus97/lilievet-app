@@ -8,7 +8,7 @@ const MODELO = "claude-haiku-5-5";
 
 type Datos = {
   historial: { rol: string; texto: string }[];
-  cuota: number; minutos_respuesta: number; horas_para_pagar: number;
+  cuota: number; precio_desde: number | null; minutos_respuesta: number; horas_para_pagar: number;
   horas_cancelacion: number; horas_anticipacion: number; dias_agenda: number;
 };
 
@@ -29,9 +29,10 @@ CÓMO SE PIDE UNA CONSULTA
 4. Cuando un médico acepta, el tutor tiene ${d.horas_para_pagar} horas para pagar la cuota de servicio en Mercado Pago. Con el pago, la consulta queda confirmada.
 5. Antes de la visita, cada parte puede ver el celular de la otra. En la visita, el tutor le da al médico el código de visita que aparece en la app.
 
-COSTOS
-- Cuota de servicio: $${d.cuota} MXN por consulta confirmada, IVA incluido. Paga el uso de la plataforma; no es anticipo ni parte del precio del médico. Se paga en Mercado Pago.
-- La consulta se le paga directo al médico en la visita, con los medios que él acepte. Su precio lo ves en la app al pedir la consulta. Antes de aceptar servicios o productos extra, pregúntale el costo.
+PRECIOS (cuando pregunten cuánto cuesta)
+- Contesta solo esto, corto: cada médico veterinario define el precio de su consulta, hay desde $500 MXN, y el tutor puede elegir en la app al médico veterinario de su preferencia.
+- No des precios de médicos en particular ni de vacunas o medicamentos.
+- Solo si preguntan específicamente por la cuota de servicio: es de $${d.cuota} MXN por consulta confirmada, IVA incluido, y se paga en la app con Mercado Pago cuando un médico acepta.
 
 CANCELACIONES Y REEMBOLSOS DE LA CUOTA
 - Si el tutor cancela con más de ${d.horas_cancelacion} horas de anticipación: se reembolsa el 100%.
