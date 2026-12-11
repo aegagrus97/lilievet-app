@@ -1,9 +1,9 @@
 // LilieVET · whatsapp-webhook
 // Recibe los mensajes que llegan al número de WhatsApp de LilieVET (API oficial de Meta, WhatsApp Cloud API).
-// Hoy hace una sola cosa: verificar el celular del tutor. El tutor manda desde su Perfil un mensaje ya escrito
+// Hace dos cosas. Primero, verificar el celular del tutor. El tutor manda desde su Perfil un mensaje ya escrito
 // ("Hola, quiero verificar mi cuenta de LilieVET. Mi correo es ..."); aquí se toma el número del remitente
 // (lo pone WhatsApp, no se puede falsificar) y el correo del texto, y la base decide (srv_verificar_celular_wa).
-// Cualquier otro mensaje se ignora: lo contesta una persona (o, más adelante, el agente de soporte).
+// Cualquier otro mensaje lo contesta el agente de soporte (agente.ts, con Claude), si hay ANTHROPIC_API_KEY.
 //
 // Seguridad: GET solo responde al token de verificación de Meta; POST exige la firma X-Hub-Signature-256
 // hecha con el secreto de la app de Meta. Sin esos secretos configurados, la función rechaza todo.
@@ -13,7 +13,9 @@
 //   WHATSAPP_APP_SECRET    "Clave secreta de la app" (Meta for Developers → la app → Configuración → Básica)
 //   WHATSAPP_TOKEN         token de acceso permanente (usuario del sistema) — el mismo que usa enviar-avisos
 //   WHATSAPP_PHONE_ID      identificador del número — el mismo que usa enviar-avisos
+//   ANTHROPIC_API_KEY      clave de la Claude Console para el agente de soporte (sin ella, el agente no contesta)
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { responder } from "./agente.ts";
 
 function clave(nueva: string, heredada: string): string {
   try {
@@ -29,6 +31,8 @@ const VERIFY_TOKEN = Deno.env.get("WHATSAPP_VERIFY_TOKEN") ?? "";
 const APP_SECRET = Deno.env.get("WHATSAPP_APP_SECRET") ?? "";
 const WA_TOKEN = Deno.env.get("WHATSAPP_TOKEN") ?? "";
 const WA_PHONE_ID = Deno.env.get("WHATSAPP_PHONE_ID") ?? "";
+const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const SOLO_TEXTO = "Por ahora solo puedo leer mensajes de texto. Escríbeme tu duda y con gusto te ayudo.";
 const GRAPH = "https://graph.facebook.com/v21.0";
 
 const RESPUESTAS: Record<string, string> = {
@@ -84,6 +88,46 @@ async function contestar(phoneId: string, para: string, idMensaje: string, texto
   } catch (e) { console.error("whatsapp-webhook: no se pudo contestar", String(e).slice(0, 200)); }
 }
 
+// deno-lint-ignore no-explicit-any
+async function procesar(datos: any) {
+  const servidor = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+  for (const entrada of datos?.entry ?? []) {
+    for (const cambio of entrada?.changes ?? []) {
+      if (cambio?.field !== "messages") continue;
+      const v = cambio.value ?? {};
+      const phoneId = String(v?.metadata?.phone_number_id ?? "");
+      if (WA_PHONE_ID && phoneId !== WA_PHONE_ID) continue; // otro número de la misma cuenta de Meta
+      for (const m of v?.messages ?? []) {
+        const id = String(m?.id ?? "");
+        const tel = diezDigitos(m?.from);
+        // Celulares de México llegan como 521 + 10 dígitos; Meta solo acepta contestar a 52 + 10 dígitos
+        const para = /^[0-9]{10}$/.test(tel) ? `52${tel}` : String(m?.from ?? "");
+        const texto = m?.type === "text" ? String(m?.text?.body ?? "") : "";
+
+        // 1) Verificación del celular
+        const correo = correoDeVerificacion(texto);
+        if (correo) {
+          const { data, error } = await servidor.rpc("srv_verificar_celular_wa", { p_wamid: id, p_telefono: tel, p_correo: correo });
+          const respuesta = error ? "" : RESPUESTAS[String(data)];
+          if (respuesta) await contestar(phoneId, para, id, respuesta);
+          continue;
+        }
+
+        // 2) Agente de soporte
+        if (!ANTHROPIC_KEY || !m?.type || m.type === "reaction") continue;
+        const { data: d, error } = await servidor.rpc("srv_wa_recibir", { p_wamid: id, p_telefono: tel, p_texto: texto || `[${m.type}]` });
+        if (error || !d) continue; // repetido o tope del día
+        let respuesta = SOLO_TEXTO, pasar: string | null = null;
+        if (texto) ({ texto: respuesta, pasar } = await responder(ANTHROPIC_KEY, d));
+        if (!respuesta) continue;
+        if (pasar !== null) await servidor.rpc("srv_wa_pasar_a_persona", { p_telefono: tel, p_motivo: pasar });
+        await servidor.rpc("srv_wa_respuesta", { p_telefono: tel, p_texto: respuesta });
+        await contestar(phoneId, para, id, respuesta);
+      }
+    }
+  }
+}
+
 const txt = (estado: number, c = "") => new Response(c, { status: estado, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
 
 Deno.serve(async (req) => {
@@ -102,30 +146,11 @@ Deno.serve(async (req) => {
 
   let datos: any;
   try { datos = JSON.parse(cuerpo); } catch { return txt(200); }
-  const servidor = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
-
-  for (const entrada of datos?.entry ?? []) {
-    for (const cambio of entrada?.changes ?? []) {
-      if (cambio?.field !== "messages") continue;
-      const v = cambio.value ?? {};
-      const phoneId = String(v?.metadata?.phone_number_id ?? "");
-      if (WA_PHONE_ID && phoneId !== WA_PHONE_ID) continue; // otro número de la misma cuenta de Meta
-      for (const m of v?.messages ?? []) {
-        if (m?.type !== "text") continue;
-        const correo = correoDeVerificacion(m?.text?.body ?? "");
-        if (!correo) continue;
-        const { data, error } = await servidor.rpc("srv_verificar_celular_wa", {
-          p_wamid: String(m.id ?? ""), p_telefono: diezDigitos(m.from), p_correo: correo,
-        });
-        if (error) continue;
-        const respuesta = RESPUESTAS[String(data)];
-        // Celulares de México llegan como 521 + 10 dígitos; Meta solo acepta contestar a 52 + 10 dígitos
-        const tel = diezDigitos(m.from);
-        const para = /^[0-9]{10}$/.test(tel) ? `52${tel}` : String(m.from);
-        if (respuesta) await contestar(phoneId, para, String(m.id), respuesta);
-      }
-    }
-  }
+  // Se contesta a Meta de inmediato y el mensaje se procesa después: así Meta no reintenta mientras Claude responde
+  const trabajo = procesar(datos).catch((e) => console.error("whatsapp-webhook: error al procesar", String(e).slice(0, 200)));
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(trabajo); else await trabajo;
   // Meta reintenta si no recibe 200; los repetidos los descarta la base
   return txt(200);
 });

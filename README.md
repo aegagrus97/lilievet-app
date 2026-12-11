@@ -111,9 +111,15 @@ No necesita plantilla de autenticación (el tutor escribe primero) y las respues
 - En Meta: webhook `https://wqxirebttvrodhqddsag.supabase.co/functions/v1/whatsapp-webhook`, suscrito al campo `messages`.
 - Cuando funcione: cambiar el texto del Perfil ("Cuando lo confirmemos…") para decir que se verifica al instante.
 
-### Pendiente: agente de IA para soporte por WhatsApp (20 nov 2026)
+### Agente de IA para soporte por WhatsApp (11 dic 2026, en prueba)
 
-Después de la verificación automática, en el mismo número: un agente que conteste preguntas frecuentes (cómo pedir una consulta, cuánto cuesta, cómo cancelar) y pase a una persona lo que no sepa resolver. Nunca valora síntomas ni da indicaciones médicas, igual que el aviso actual de soporte.
+En `supabase/functions/whatsapp-webhook/agente.ts`: todo mensaje que no sea de verificación lo contesta Claude Haiku (`claude-haiku-5-5`) con las reglas de los Términos y los parámetros vivos de la app (cuota, plazos). Créditos: premio del Claude Builder Day, clave `lilievet-whatsapp` en la Claude Console, secreto `ANTHROPIC_API_KEY` (sin él, el agente no contesta).
+
+- Nunca valora síntomas; ante señales de alarma manda a un hospital veterinario. No ve cuentas ni pagos.
+- Quejas, problemas con una consulta, reembolsos raros, alta de médicos o lo que no sepa: herramienta `pasar_a_persona` → aviso "WhatsApp: alguien necesita a una persona" a las administradoras (máx. uno por número cada 6 h) y le pide escribir al 55 4803 1238 o a hola@lilievet.com.
+- Conversaciones en `app.whatsapp_mensajes` (contexto de 24 h y registro de preguntas reales); se borran a los 90 días (tarea `lilievet-wa-limpieza`).
+- Topes: 30 respuestas al día por número y 400 al día en total.
+- Pendiente: agregar al Aviso de Privacidad que los mensajes de WhatsApp los procesan Meta y Anthropic; revisar las preguntas reales y ajustar las instrucciones; ver que la clave de la Console no caduque.
 
 ### Pendiente: activar los avisos por WhatsApp (20 nov 2026)
 
