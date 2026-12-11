@@ -98,6 +98,7 @@ async function procesar(datos: any) {
       const phoneId = String(v?.metadata?.phone_number_id ?? "");
       if (WA_PHONE_ID && phoneId !== WA_PHONE_ID) continue; // otro número de la misma cuenta de Meta
       for (const m of v?.messages ?? []) {
+        console.log("whatsapp-webhook: mensaje recibido", m?.type ?? "?");
         const id = String(m?.id ?? "");
         const tel = diezDigitos(m?.from);
         // Celulares de México llegan como 521 + 10 dígitos; Meta solo acepta contestar a 52 + 10 dígitos
@@ -114,12 +115,14 @@ async function procesar(datos: any) {
         }
 
         // 2) Agente de soporte
-        if (!ANTHROPIC_KEY || !m?.type || m.type === "reaction") continue;
+        if (!ANTHROPIC_KEY) { console.error("whatsapp-webhook: falta el secreto ANTHROPIC_API_KEY"); continue; }
+        if (!m?.type || m.type === "reaction") continue;
         const { data: d, error } = await servidor.rpc("srv_wa_recibir", { p_wamid: id, p_telefono: tel, p_texto: texto || `[${m.type}]` });
-        if (error || !d) continue; // repetido o tope del día
+        if (error) { console.error("whatsapp-webhook: srv_wa_recibir falló", error.code ?? "", String(error.message ?? "").slice(0, 200)); continue; }
+        if (!d) { console.log("whatsapp-webhook: repetido o tope del día"); continue; }
         let respuesta = SOLO_TEXTO, pasar: string | null = null;
         if (texto) ({ texto: respuesta, pasar } = await responder(ANTHROPIC_KEY, d));
-        if (!respuesta) continue;
+        if (!respuesta) { console.error("whatsapp-webhook: el agente no devolvió texto"); continue; }
         if (pasar !== null) await servidor.rpc("srv_wa_pasar_a_persona", { p_telefono: tel, p_motivo: pasar });
         await servidor.rpc("srv_wa_respuesta", { p_telefono: tel, p_texto: respuesta });
         await contestar(phoneId, para, id, respuesta);
