@@ -119,7 +119,7 @@ En `supabase/functions/whatsapp-webhook/agente.ts`: todo mensaje que no sea de v
 - Quejas, problemas con una consulta, reembolsos raros, alta de médicos o lo que no sepa: herramienta `pasar_a_persona` → aviso "WhatsApp: alguien necesita a una persona" a las administradoras (máx. uno por número cada 6 h) y le pide escribir al 55 4803 1238 o a hola@lilievet.com.
 - Conversaciones en `app.whatsapp_mensajes` (contexto de 24 h y registro de preguntas reales); se borran a los 90 días (tarea `lilievet-wa-limpieza`).
 - Topes: 30 respuestas al día por número y 400 al día en total.
-- Pendiente: agregar al Aviso de Privacidad que los mensajes de WhatsApp los procesan Meta y Anthropic; revisar las preguntas reales y ajustar las instrucciones; ver que la clave de la Console no caduque.
+- Aviso de Privacidad 1.2 publicado (11 dic): Meta y Anthropic como proveedores, asistente automático, 90 días. `version_privacidad` = 2026-12-11 y aviso enviado a los 22 usuarios el 12 dic. Pendiente: revisar las preguntas reales y ajustar las instrucciones; ver que la clave de la Console no caduque.
 
 ### Pendiente: activar los avisos por WhatsApp (20 nov 2026)
 
