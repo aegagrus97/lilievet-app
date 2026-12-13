@@ -18,6 +18,8 @@ window.LV_CONFIG = {
   // CAPTCHA de Cloudflare Turnstile (llave pública "Site Key"). La "Secret Key" va SOLO en
   // Supabase → Authentication → Attack Protection. Déjala vacía para quitar la verificación.
   turnstileSiteKey: '0x4AAAAAAGfJmwSbIF8snZyq',
-  // Contacto de soporte que se muestra en la app
+  // Contacto de soporte que se muestra en la app (lo contesta una persona)
   soporteWhatsapp: '5548031238',
+  // Número de WhatsApp Business (API) donde se verifica el celular al instante y contesta el agente
+  verificarWhatsapp: '5522185172',
 };

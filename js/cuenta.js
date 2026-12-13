@@ -62,7 +62,7 @@ export function BotonGuardar({ pendiente, estado, onClick, texto, listo, hayAlgo
 // Cuando haya código automático (ver README, "verificar el celular con código por WhatsApp"),
 // api.pedirCodigo / api.verificarCodigo siguen disponibles.
 const cfgApp = window.LV_CONFIG || {};
-const SOPORTE_WA = String(cfgApp.soporteWhatsapp || '').replace(/\D/g, '');
+const SOPORTE_WA = String(cfgApp.verificarWhatsapp || cfgApp.soporteWhatsapp || '').replace(/\D/g, '');
 const enlaceVerificar = (correo) => `https://wa.me/52${SOPORTE_WA}?text=${encodeURIComponent(`Hola, quiero verificar mi cuenta de LilieVET. Mi correo es ${correo}`)}`;
 
 function Celular({ perfil, onPerfil }) {
@@ -85,7 +85,7 @@ function Celular({ perfil, onPerfil }) {
       </div>`}
       ${!cambio && !perfil.telefono_verificado && (esMvz
         ? html`<${DS.Notice} tone="info">Lo confirmamos en la videollamada de verificación de tu cuenta.<//>`
-        : html`<${DS.Notice} tone="info" title="Confirma tu celular.">Mándanos un mensaje por WhatsApp desde este número para verificarlo. Cuando lo confirmemos podrás solicitar consultas.<//>
+        : html`<${DS.Notice} tone="info" title="Confirma tu celular.">Mándanos el mensaje por WhatsApp desde este número. Se verifica al instante y te contestamos por ahí; después recarga esta página para solicitar consultas.<//>
           ${SOPORTE_WA && html`<div><a class="lv-btn lv-btn-primary" href=${enlaceVerificar(perfil.correo)} target="_blank" rel="noopener noreferrer">Enviar mensaje por WhatsApp</a></div>`}`)}
       ${st.error && html`<${DS.Notice} tone="error">${st.error}<//>`}
     </div>
