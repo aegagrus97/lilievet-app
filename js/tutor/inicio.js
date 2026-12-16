@@ -76,6 +76,7 @@ export function InicioTutor({ perfil }) {
   return html`<div class="page">
     <${PageHead} titulo=${`Hola, ${nombreCorto(perfil)}`} sub="Tu vet a domicilio.">
       <${DS.Button} onClick=${() => ir('solicitar')}><${Icon} name="plus" /> Solicitar consulta<//>
+      <${DS.Button} variant="secondary" onClick=${() => ir('medicos')}>Ver médicos veterinarios<//>
     <//>
     ${perfil.parametros.exigir_telefono && !perfil.telefono_verificado && html`<${DS.Notice} title="Verifica tu celular.">Lo necesitas para solicitar una consulta. <a href="#/perfil">Verificar ahora</a><//>`}
     <div class="grid-2">

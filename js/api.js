@@ -98,6 +98,8 @@ function supabaseApi() {
     // Tutor
     bloquesEnZona: (alcaldia, servicio) => rpc('bloques_en_zona', { p_alcaldia: alcaldia, p_servicio: servicio }),
     medicosEnBloque: (alcaldia, servicio, inicia) => rpc('medicos_en_bloque', { p_alcaldia: alcaldia, p_servicio: servicio, p_inicia_at: inicia }),
+    // Lista de médicos veterinarios reservables con sus zonas y horario semanal
+    directorioMedicos: () => rpc('directorio_medicos'),
     crearSolicitud: (p) => rpc('crear_solicitud', { p }),
     misSolicitudes: () => rpc('mis_solicitudes'),
     cancelarSolicitud: (id, motivo) => rpc('cancelar_solicitud', { p_solicitud: id, p_motivo: motivo || null }),

@@ -86,6 +86,7 @@ export const NAV = {
       { id: 'inicio', label: 'Inicio', icon: 'home' },
       { id: 'solicitar', label: 'Solicitar', icon: 'plus', featured: true },
       { id: 'consultas', label: 'Consultas', icon: 'cal', count: 'consultas' },
+      { id: 'medicos', label: 'Médicos veterinarios', icon: 'users' },
       { id: 'avisos', label: 'Avisos', icon: 'bell', count: 'avisos' },
       { id: 'perfil', label: 'Perfil', icon: 'user' },
     ] }],

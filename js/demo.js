@@ -18,6 +18,15 @@ const MEDICOS = [
   { id: 'm2', nombre: 'Rodrigo Salas Peña', cedula: '9834417', cedula_verificada_at: en(-24 * 35), presentacion: 'Consulta general y vacunación. Atiendo gatos nerviosos con calma.', precio: 600, medios_pago: ['efectivo', 'transferencia'] },
   { id: 'm3', nombre: 'Elena Cruz Tovar', cedula: '11207765', cedula_verificada_at: en(-24 * 8), presentacion: 'Diez años de experiencia en medicina de perros y gatos.', precio: 700, medios_pago: ['efectivo', 'tarjeta'] },
 ];
+// Lista de médicos de muestra (pantalla Médicos veterinarios)
+const DIRECTORIO = [
+  { ...MEDICOS[2], foto: null, seguro_rc: true, precios: { consulta: 700, vacunacion: 500, desparasitacion: 350 }, zonas: ['Benito Juárez', 'Cuauhtémoc', 'Miguel Hidalgo'],
+    horario: [1, 2, 3, 4, 5].flatMap((dia) => [16, 18].map((hora) => ({ dia, hora }))).concat([10, 12].map((hora) => ({ dia: 6, hora }))) },
+  { ...MEDICOS[0], foto: null, seguro_rc: false, precios: { consulta: 650, vacunacion: 450, desparasitacion: null }, zonas: ['Benito Juárez', 'Coyoacán'],
+    horario: [1, 2, 3, 4, 5].flatMap((dia) => [10, 12, 16].map((hora) => ({ dia, hora }))).concat([{ dia: 6, hora: 10 }]) },
+  { ...MEDICOS[1], foto: null, seguro_rc: true, precios: { consulta: 600, vacunacion: 400, desparasitacion: 300 }, zonas: ['Azcapotzalco', 'Gustavo A. Madero'],
+    horario: [1, 3, 5].flatMap((dia) => [8, 10].map((hora) => ({ dia, hora }))).concat([{ dia: 7, hora: 12 }]) },
+];
 const legM = (m, tel) => ({ nombre: m.nombre, cedula: m.cedula, cedula_verificada_at: m.cedula_verificada_at, medios_pago: m.medios_pago, telefono: tel || null });
 const dom = { alcaldia: 'Coyoacán', colonia: 'Del Carmen', calle_numero: 'Viena 120, int. 3', cp: '04100', referencias: 'Portón verde, timbre 3' };
 
@@ -101,6 +110,7 @@ export function demoApi(quien) {
 
     bloquesEnZona: () => espera([1, 2, 3, 4, 5, 6].flatMap((d) => [10, 12, 16].map((h) => ({ inicia_at: bloque(d, h), medicos: ((d + h) % 3) + 1 })))),
     medicosEnBloque: () => espera(MEDICOS),
+    directorioMedicos: () => espera(DIRECTORIO),
     crearSolicitud: async (p) => {
       const meds = p.medicos.map((id) => MEDICOS.find((m) => m.id === id));
       sols = [{ id: 's' + Date.now(), ...p, termina_at: mas2(p.inicia_at), estado: 'buscando', cuota: 120, reagendas: 0, created_at: en(0), medico: null, pago: null, reportes: [],

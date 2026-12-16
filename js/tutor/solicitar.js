@@ -84,6 +84,7 @@ export function Solicitar({ perfil }) {
   const [dia, setDia] = useState(null);
   const [medicos, setMedicos] = useState(null);
   const [carga, setCarga] = useState(null);
+  const [cubren, setCubren] = useState(false); // sin horarios: ¿hay médicos en la zona con la agenda llena?
   const [st, correr] = useAccion();
   const set = (k) => (e) => setD({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
@@ -92,7 +93,13 @@ export function Solicitar({ perfil }) {
     if (paso !== 3) return;
     setBloques(null); setCarga(null);
     api.bloquesEnZona(d.alcaldia, d.servicio).then((b) => { setBloques(b); setDia((x) => x || (b[0] && diaISO(b[0].inicia_at))); }).catch((e) => setCarga(e.message));
+    setCubren(false);
   }, [paso, d.alcaldia, d.servicio]);
+  // Sin horarios libres: se revisa si sí hay médicos en la zona (con la agenda llena) para no decir que no hay ninguno
+  useEffect(() => {
+    if (paso !== 3 || !bloques || bloques.length) return;
+    api.directorioMedicos().then((l) => setCubren(l.some((m) => (m.zonas || []).includes(d.alcaldia) && m.precios && m.precios[d.servicio] != null))).catch(() => {});
+  }, [paso, bloques]);
   // Médicos disponibles en el horario elegido; si solo hay uno, queda elegido
   useEffect(() => {
     if (paso !== 4 || !d.inicia_at) return;
@@ -210,8 +217,11 @@ export function Solicitar({ perfil }) {
     ${paso === 3 && html`<section class="box stack">
       ${carga && html`<${DS.Notice} tone="error">${carga}<//>`}
       ${!bloques && !carga && html`<p class="muted">Buscando horarios…</p>`}
-      ${bloques && !bloques.length && html`<${DS.EmptyState} who="liebe" title="Aún no hay médicos en tu zona">
-        Por ahora ningún médico veterinario atiende ${d.alcaldia} para este servicio. Ya anotamos tu búsqueda para sumar médicos en tu zona; vuelve a intentar pronto.<//>`}
+      ${bloques && !bloques.length && html`<${DS.EmptyState} who="liebe" title=${cubren ? 'Sin horarios libres en tu zona' : 'Aún no hay médicos en tu zona'}
+          action=${html`<${DS.Button} block variant="secondary" onClick=${() => ir('medicos/' + encodeURIComponent(d.alcaldia))}>Ver todos los médicos veterinarios<//>`}>
+        ${cubren
+          ? `Los médicos veterinarios que atienden ${d.alcaldia} no tienen horarios libres para este servicio en los próximos días. Ya anotamos tu búsqueda; vuelve a intentar pronto o revisa la lista de médicos y sus horarios.`
+          : `Por ahora ningún médico veterinario atiende ${d.alcaldia} para este servicio. Ya anotamos tu búsqueda para sumar médicos en tu zona; vuelve a intentar pronto.`}<//>`}
       ${bloques && bloques.length > 0 && html`
         <div class="row" role="radiogroup" aria-label="Día">
           ${dias.map((x) => html`<${DS.Chip} key=${x} type="radio" name="dia" checked=${dia === x} onChange=${() => setDia(x)}>${fechaDia(x).replace(/ de \d{4}| \d{4}/, '')}<//>`)}
@@ -222,7 +232,8 @@ export function Solicitar({ perfil }) {
             description=${b.medicos === 1 ? '1 médico disponible' : `${b.medicos} médicos disponibles`}
             checked=${d.inicia_at === b.inicia_at} onChange=${() => setD({ ...d, inicia_at: b.inicia_at, medicos: [] })} />`)}
         </div>
-        <p class="small muted">El médico veterinario llega dentro del bloque de dos horas que elijas.</p>`}
+        <p class="small muted">El médico veterinario llega dentro del bloque de dos horas que elijas.</p>
+        <p class="small"><a href=${'#/medicos/' + encodeURIComponent(d.alcaldia)}>¿No te acomoda ningún horario? Ve la lista de médicos veterinarios</a></p>`}
       <div class="row"><${DS.Button} variant="secondary" onClick=${() => setPaso(2)}>Atrás<//><${DS.Button} disabled=${!d.inicia_at} onClick=${() => setPaso(4)}>Continuar<//></div>
       ${bloques && bloques.length > 0 && html`<${Falta} que=${d.inicia_at ? [] : ['elegir un día y un horario']} />`}
     </section>`}

@@ -15,6 +15,7 @@ Es una **referencia para revisar y auditar**, no un instalador: la base real sig
 | `esquema/50_public_srv.sql` | 9 funciones solo para el servidor (`srv_*`) | Idéntico byte por byte |
 | `esquema/60_permisos_y_tareas.sql` | Permisos, disparadores, tarea programada y parámetros | Reconstruido desde el catálogo |
 | `esquema/80_carta_mvz.sql` | Carta de Aceptación privada (5 dic 2026): tabla `app.documentos`, `carta_mvz`, `aceptar_carta` y cambios a `al_crear_cuenta`, `mi_perfil` y `admin_decidir_mvz`. **Sin el texto de la carta** (este repo es público) | Copia de la migración |
+| `esquema/94_directorio_medicos.sql` | Lista de médicos veterinarios para tutores (16 dic 2026): `directorio_medicos` | Copia de la migración |
 | `functions/*/index.ts` | Las 4 Edge Functions | Copia del código desplegado (versión 1) |
 
 No se copian secretos: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, etc. viven solo en Supabase → Edge Functions → Secrets.
@@ -70,3 +71,7 @@ Se compararon las 84 funciones de la base con esta carpeta. Faltaban `admin_dema
 Funciones nuevas revisadas (`admin_demanda`, `guardar_foto_mvz`, `registrar_llegada`, `pedir_reagenda`, `horarios_reagenda`, `responder_reporte_mvz`, `responder_reporte_tutor`, `soy_mvz`, `srv_montos_pago`): todas comprueban quién llama y solo tocan datos de esa cuenta; `anon` no ejecuta ninguna. `registrar_llegada` limita a 10 intentos por hora para que no se pueda adivinar el código de visita.
 
 La Edge Function `webhook-pago` se desactivó y luego se borró el mismo día.
+
+## Lista de médicos veterinarios (16 dic 2026)
+
+`directorio_medicos()` arma la pantalla "Médicos veterinarios" del tutor: nombre, cédula, foto, presentación, precios, medios de pago, seguro, zonas y horario semanal de los médicos que hoy se pueden reservar (mismas reglas que `privado.disponible`, sin el horario puntual). No devuelve teléfono, correo, días bloqueados, advertencias ni suspensiones. Solo la ejecutan tutores con sesión (`privado.yo('tutor')`), con tope de 60 consultas por hora por cuenta; `anon` no la ejecuta.

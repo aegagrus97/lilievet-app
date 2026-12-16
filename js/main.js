@@ -9,6 +9,7 @@ import { Avisos } from './avisos.js';
 import { InicioTutor } from './tutor/inicio.js';
 import { Solicitar } from './tutor/solicitar.js';
 import { Consultas } from './tutor/consultas.js';
+import { Medicos } from './tutor/medicos.js';
 import { SolicitudesMvz } from './mvz/inicio.js';
 import { Agenda } from './mvz/agenda.js';
 import { Servicios } from './mvz/servicios.js';
@@ -29,12 +30,13 @@ function useTema() {
   return [tema, () => setTema((t) => ({ auto: 'light', light: 'dark', dark: 'auto' }[t]))];
 }
 
-const TITULOS = { inicio: 'Inicio', solicitar: 'Solicitar', consultas: 'Consultas', perfil: 'Perfil', avisos: 'Avisos', solicitudes: 'Solicitudes', agenda: 'Agenda', servicios: 'Servicios' };
+const TITULOS = { inicio: 'Inicio', solicitar: 'Solicitar', medicos: 'Médicos veterinarios', consultas: 'Consultas', perfil: 'Perfil', avisos: 'Avisos', solicitudes: 'Solicitudes', agenda: 'Agenda', servicios: 'Servicios' };
 
 function Vista({ vista, seccion, sub, perfil, onPerfil, setConteos }) {
   if (vista === 'tutor') {
     if (seccion === 'solicitar') return html`<${Solicitar} perfil=${perfil} />`;
     if (seccion === 'consultas') return html`<${Consultas} perfil=${perfil} sub=${sub} />`;
+    if (seccion === 'medicos') return html`<${Medicos} perfil=${perfil} sub=${sub} />`;
     if (seccion === 'perfil') return html`<${Perfil} perfil=${perfil} onPerfil=${onPerfil} />`;
     if (seccion === 'avisos') return html`<${Avisos} perfil=${perfil} onPerfil=${onPerfil} />`;
     return html`<${InicioTutor} perfil=${perfil} />`;
