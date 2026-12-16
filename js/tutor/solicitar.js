@@ -66,6 +66,11 @@ function zonaDeCP(cp, actual, P) {
 
 // "Para continuar falta: …" bajo un botón deshabilitado
 const lista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0]);
+// Acceso a la lista completa de médicos veterinarios (también cuando sí hay horarios o médicos libres).
+const VerLista = ({ zona }) => html`<div class="ver-lista stack-sm">
+  <p class="small muted">¿Quieres conocer a todos los médicos veterinarios, sus zonas y horarios?</p>
+  <${DS.Button} size="sm" variant="secondary" onClick=${() => ir('medicos/' + encodeURIComponent(zona))}>Ver la lista de médicos veterinarios<//>
+</div>`;
 const Falta = ({ que }) => (que.length ? html`<p class="small falta-aviso" role="status"><${Icon} name="alert" /> Para continuar falta ${lista(que)}.</p>` : null);
 
 export function Solicitar({ perfil }) {
@@ -233,7 +238,7 @@ export function Solicitar({ perfil }) {
             checked=${d.inicia_at === b.inicia_at} onChange=${() => setD({ ...d, inicia_at: b.inicia_at, medicos: [] })} />`)}
         </div>
         <p class="small muted">El médico veterinario llega dentro del bloque de dos horas que elijas.</p>
-        <p class="small"><a href=${'#/medicos/' + encodeURIComponent(d.alcaldia)}>¿No te acomoda ningún horario? Ve la lista de médicos veterinarios</a></p>`}
+        <${VerLista} zona=${d.alcaldia} />`}
       <div class="row"><${DS.Button} variant="secondary" onClick=${() => setPaso(2)}>Atrás<//><${DS.Button} disabled=${!d.inicia_at} onClick=${() => setPaso(4)}>Continuar<//></div>
       ${bloques && bloques.length > 0 && html`<${Falta} que=${d.inicia_at ? [] : ['elegir un día y un horario']} />`}
     </section>`}
@@ -263,6 +268,7 @@ export function Solicitar({ perfil }) {
           </article>`;
         })}
       </div>
+      ${medicos && medicos.length > 0 && html`<${VerLista} zona=${d.alcaldia} />`}
       <div class="row"><${DS.Button} variant="secondary" onClick=${() => setPaso(3)}>Atrás<//><${DS.Button} disabled=${!d.medicos.length} onClick=${() => setPaso(5)}>Continuar<//></div>
       ${medicos && medicos.length > 0 && html`<${Falta} que=${d.medicos.length ? [] : ['elegir al menos un médico veterinario']} />`}
     </section>`}
